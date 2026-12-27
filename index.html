@@ -382,7 +382,7 @@ var GFX = (function () {
   // ================= Realistic surfaces (all drawn in code, nothing to download) =================
   // Each surface is a tiling texture measured in meters, plus a bump (normal) map on computers. Phones use the lighter version.
   var P = { asphalt: [5, 1.0, 0.94], gravel: [2.6, 1.5, 0.97], dirt: [4, 1.6, 1], sand: [3, 0.8, 1], mulch: [2, 2.8, 1], grass: [5.5, 1.6, 1], siding: [1.6, 2.2, 0.75],
-    board: [1.6, 2.4, 0.85], shingle: [2, 2.2, 0.95], metal: [2, 2.2, 0.42], stone: [2.2, 3, 0.95], wood: [1.4, 1.4, 0.9] }; // [tile size in m, bump strength, roughness]
+    board: [1.6, 2.4, 0.85], shingle: [2, 2.2, 0.95], metal: [2, 2.2, 0.42], stone: [2.2, 3, 0.95], field: [2.6, 3, 0.96], wood: [1.4, 1.4, 0.9] }; // [tile size in m, bump strength, roughness]
   function h2(x, y, s) { var n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 982451653) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; }
   function vn(u, v, per, s) { var x = u * per, y = v * per, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, m = function (k) { return (k % per + per) % per; }; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
     var p = h2(m(i), m(j), s), q = h2(m(i + 1), m(j), s), r = h2(m(i), m(j + 1), s), t = h2(m(i + 1), m(j + 1), s); return (p + (q - p) * a) * (1 - b) + (r + (t - r) * a) * b; }
@@ -405,6 +405,7 @@ var GFX = (function () {
     shingle: function (u, v, x, y) { var r = v * 10, row = Math.floor(r), f = r - row, c = u * 7 + (row % 2) * 0.5 + h2(row, 1, 70) * 0.2, k = Math.floor(c), g = c - k, id = h2((k % 7 + 7) % 7, row, 71), gap = st(0, 0.04, g) * st(1, 0.96, g), lip = st(0, 0.12, f); return [(0.6 + 0.4 * lip) * (0.7 + 0.3 * gap) * (0.62 + 0.36 * id + (h2(x, y, 72) - 0.5) * 0.16), (1 - f) * 0.8 * lip * gap, (id - 0.5) * 0.08]; },
     metal: function (u, v, x, y) { var r = u * 5, f = r - Math.floor(r), rib = st(0.0, 0.04, f) * st(0.12, 0.08, f), sh = st(0.2, 0.1, f) * (1 - rib); return [0.86 + 0.1 * rib - 0.25 * sh + (fbm(u, v, 3, 75) - 0.5) * 0.14, rib, 0]; },
     stone: function (u, v, x, y) { cells(u + 0.02 * vn(u, v, 10, 79), v, 5, 9, 80); var e = st(0.05, 0.16, W[1] - W[0]), i = W[2], g = fbm(u, v, 16, 81); return [e * (0.5 + 0.38 * i + 0.22 * g) + (1 - e) * 0.86, e * (0.7 + 0.3 * g), e * (i - 0.45) * 0.22]; },
+    field: function (u, v, x, y) { cells(u + 0.03 * vn(u, v, 12, 179), v + 0.012 * vn(u, v, 9, 178), 8, 19, 180); var e = st(0.05, 0.2, W[1] - W[0]), i = W[2], g = fbm(u, v, 20, 181); return [e * (0.36 + 0.42 * i + 0.24 * g) + (1 - e) * 0.9, e * (0.6 + 0.4 * g), e * (i - 0.35) * 0.3]; },
     wood: function (u, v, x, y) { var g = h2(x, Math.floor(y / 40), 85) * 0.3 + vn(u * 1, v * 0.999, 9, 86) * 0.4 + vn(u, v, 40, 87) * 0.3; return [0.62 + g * 0.45, g, 0]; },
     grass: null };
   var texCache = {}, matCache = {};
@@ -437,6 +438,7 @@ var GFX = (function () {
     var p = { color: opts.color === undefined ? 0xffffff : opts.color, vertexColors: !!(opts.vc || opts.alpha), side: opts.side || THREE.FrontSide }, t = P[kind] ? surfTex(kind) : null, m;
     if (t) p.map = t.map;
     if (opts.alpha) { p.transparent = true; p.depthWrite = false; }
+    if (opts.po) { p.polygonOffset = true; p.polygonOffsetFactor = -opts.po; p.polygonOffsetUnits = -opts.po * 4; }
     if (lowEnd) m = new THREE.MeshLambertMaterial(p);
     else { if (t) p.normalMap = t.normalMap; p.roughness = t ? P[kind][2] : (opts.rough || 0.7); p.metalness = kind === 'metal' ? 0.15 : 0; p.envMapIntensity = kind === 'metal' ? 0.5 : 0.22; m = new THREE.MeshStandardMaterial(p); }
     return matCache[key] = m;
@@ -540,6 +542,7 @@ var CAMPUSMAP = (function () {
   ];
   var LOTS = [
     { surf: 'gravel', x: 58, z: -10, w: 66, d: 22, a: 0 },          // main gravel lot
+    { surf: 'gravel', x: 36, z: 6, w: 24, d: 15, a: 0 },            // lot runs right up to the stone barn
     { surf: 'gravel', x: -112, z: -68, w: 34, d: 40, a: 0.15, round: true }, // barn lot (teardrop)
     { surf: 'paved', x: 25, z: 30, w: 40, d: 20, a: 0 },            // camp courtyard drive
     { surf: 'sand', x: 125, z: -54, w: 20, d: 17, a: 0 },           // sand area
@@ -547,7 +550,8 @@ var CAMPUSMAP = (function () {
   ];
   function surfColor(s) { return s === 'paved' ? 0x4a4d52 : s === 'gravel' ? 0xa79e8b : s === 'dirt' ? 0x8f7a58 : s === 'sand' ? 0xd9c79a : s === 'mulch' ? 0x9c7a52 : 0x777777; }
 
-  var SURF_TINT = { paved: 0x5b5d61, gravel: 0x9f9685, dirt: 0x94795a, sand: 0xcdb88c, mulch: 0x8f6a48 };
+  var SURF_TINT = { paved: 0x5b5d61, gravel: 0x7f7b74, dirt: 0x94795a, sand: 0xcdb88c, mulch: 0x8f6a48 };
+  var PINES = []; for (var pi = 0; pi < 24; pi++) PINES.push([51 + (pi >> 1) * 3.5 + (pi % 2) * 1.7, 35 + (pi % 2) * 3.4 + (pi >> 1) * 0.35, 1.05 + ((pi * 7) % 5) * 0.08]);
   var LATE = [];                                              // solid boxes added after the trees are planted
   // where loose grass tufts may grow (keeps them off courts, decks, beds and floors)
   var MOWN = [[-52, -54, 19, 28.5], [68, -43, 24, 17], [73, 19, 18, 14], [96, -119, 7, 11], [3, -2, 16, 13], [-6, 88, 7, 6], [-110, 31, 7, 11], [-82, 66, 3, 3], [104, 62, 4.5, 14], [160, 50, 4, 4], [177, 51, 7, 7], [125, -54, 12, 10.5], [-53, 23, 23, 23], [-93, 82, 11, 6], [16, 34, 6, 4]];
@@ -559,23 +563,23 @@ var CAMPUSMAP = (function () {
 
   // ---- buildings: x, z, w, d, h, wall, roof, roofType, rot ----
   var BUILDINGS = [
-    { x: -156, z: -48, w: 41, d: 20, h: 7, wall: 0xf1eee6, roof: 0x6e5a48, type: 'gable', label: 'PickleBarn', lc: '#ffd94f', key: 'barn' },
-    { x: 36, z: 20, w: 18, d: 12, h: 7.5, wall: 0xe9e2d2, roof: 0x7a6650, type: 'gable', label: 'Camp Curiosity', lc: '#8ff0a8', key: 'camp' },
-    { x: 13, z: 20, w: 13, d: 9, h: 4.5, wall: 0xe6dfcf, roof: 0x7d5e44, type: 'gable' },
-    { x: -11, z: 30, w: 14, d: 13, h: 5, wall: 0xdfe3e0, roof: 0x3f8a80, type: 'gable' },
-    { x: 8, z: 57, w: 20, d: 18, h: 8, wall: 0xf3efe6, roof: 0x6b625a, type: 'gable', label: 'Farmhouse', key: 'house' },
+    { x: -156, z: -48, w: 41, d: 20, h: 7, wall: 0xeee4c8, roof: 0x66503f, type: 'gable', label: 'PickleBarn', lc: '#ffd94f', key: 'barn' },
+    { x: 36, z: 20, w: 18, d: 12, h: 7.5, wall: 0xeadfc0, roof: 0x6a5648, type: 'gable', label: 'Camp Curiosity', lc: '#8ff0a8', key: 'camp' },
+    { x: 13, z: 20, w: 13, d: 9, h: 4, wall: 0xf0e6c8, roof: 0x6b5144, type: 'gable' },
+    { x: -11, z: 30, w: 14, d: 13, h: 3.6, wall: 0xdfe3e0, roof: 0x3f8a80, type: 'gable', key: 'pavilion' },
+    { x: 8, z: 57, w: 20, d: 18, h: 8, wall: 0xf3f0e8, roof: 0x68554a, type: 'gable', label: 'Farmhouse', key: 'house' },
     { x: -43, z: 10, w: 10, d: 6, h: 3.5, wall: 0xe6dfcf, roof: 0x8a6a4c, type: 'gable', rot: -0.64 },
     { x: -33, z: 27, w: 6, d: 12, h: 3.5, wall: 0xe6dfcf, roof: 0x8a6a4c, type: 'gable' },
     { x: -74, z: -76, w: 7, d: 10, h: 3.5, wall: 0xdde2df, roof: 0x3f8a80, type: 'gable' },
     { x: -36, z: -97, w: 6, d: 5, h: 3, wall: 0xdde2df, roof: 0x3f8a80, type: 'gable' },
     { x: 10, z: -76, w: 8, d: 5, h: 3, wall: 0xdde2df, roof: 0x3f8a80, type: 'gable' },
     { x: 18, z: -75, w: 7, d: 4, h: 3, wall: 0xe6dfcf, roof: 0x8a6a4c, type: 'gable' },
-    { x: 135, z: 50, w: 28, d: 5, h: 3.5, wall: 0xe6dfcf, roof: 0x8a6a4c, type: 'gable', label: 'Long Shed' },
+    { x: 135, z: 50, w: 28, d: 5, h: 3.2, wall: 0x7a5a48, roof: 0x6b4d42, type: 'gable', label: 'Long Shed', key: 'run' },
     { x: 0, z: -2, w: 4, d: 6, h: 3, wall: 0xdde2df, roof: 0x3f8a80, type: 'gable' }
   ];
   // small camp cabins
   [[-84, -53], [-84, -41], [-84, -31], [-62, 6], [-50, 1], [-90, 8], [-80, 12]].forEach(function (c) {
-    BUILDINGS.push({ x: c[0], z: c[1], w: 5, d: 6, h: 3, wall: 0xd8cfbd, roof: 0x7d6a55, type: 'gable' });
+    BUILDINGS.push({ x: c[0], z: c[1], w: 5, d: 6, h: 3, wall: 0xeadfbc, roof: 0x96755a, type: 'gable' });
   });
   BUILDINGS.push({ x: -122, z: -32, w: 7, d: 9, h: 3.4, wall: 0xe8e0cc, roof: 0x3f8a80, type: 'gable', label: 'Pickleball Store', lc: '#ffd94f', key: 'store' });
   // farm sheds (paddocks)
@@ -731,7 +735,7 @@ var CAMPUSMAP = (function () {
       var pl = new THREE.PointLight(0xfff6e0, 0.9, 40, 1.5); pl.position.set(o.x + b.x, fy + H - 1, o.z + b.z); scene.add(pl);
     }
     // roads: one continuous ribbon each, real-scale surface texture, soft ragged edges, painted lines on the public roads
-    function surfMat(s, alpha) { return GFX.mat(s === 'paved' ? 'asphalt' : s, { color: SURF_TINT[s], alpha: !!alpha }); }
+    function surfMat(s, alpha) { return GFX.mat(s === 'paved' ? 'asphalt' : s, { color: SURF_TINT[s], alpha: !!alpha, po: s === 'dirt' ? 1 : 2 }); }
     function ribbon(r, off, lift, mt, feather, order, dash) { // off: list of side offsets (m)
       var P = [], D = 0, i, s;
       for (i = 0; i < r.pts.length - 1; i++) { var a = r.pts[i], b = r.pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(L / 2)); for (s = i ? 1 : 0; s <= n; s++) P.push([a[0] + dx * s / n, a[1] + dz * s / n]); }
@@ -755,8 +759,8 @@ var CAMPUSMAP = (function () {
       var h = r.w / 2, paved = r.surf === 'paved';
       if (!paved) return ribbon(r, [-h - 0.55, -h + 0.45, 0, h - 0.45, h + 0.55], 0.07, surfMat(r.surf, true), true, r.surf === 'dirt' ? -8 : -6);
       ribbon(r, [-h - 0.9, -h + 0.1, h - 0.1, h + 0.9], 0.05, surfMat('dirt', true), true, -9);
-      ribbon(r, [-h, 0, h], 0.08, GFX.mat('asphalt', { color: SURF_TINT.paved, side: THREE.DoubleSide }), false, 0);
-      if (r.name) { var yel = GFX.mat('paint', { color: 0xd9a92c }), wh = GFX.mat('paint', { color: 0xdedbd0 });
+      ribbon(r, [-h, 0, h], 0.08, GFX.mat('asphalt', { color: SURF_TINT.paved, side: THREE.DoubleSide, po: 3 }), false, 0);
+      if (r.name) { var yel = GFX.mat('paint', { color: 0xd9a92c, po: 4 }), wh = GFX.mat('paint', { color: 0xdedbd0, po: 4 });
         ribbon(r, [-0.2, -0.09], 0.1, yel, false, 0); ribbon(r, [0.09, 0.2], 0.1, yel, false, 0); ribbon(r, [-h + 0.22, -h + 0.34], 0.1, wh, false, 0); ribbon(r, [h - 0.34, h - 0.22], 0.1, wh, false, 0); }
     });
     // lots and pads with the same feathered edge
@@ -774,59 +778,87 @@ var CAMPUSMAP = (function () {
     var BT = GFX.batch(scene);
     // ---------- detailed buildings: foundation, siding, trim, windows, doors, real roof edges ----------
     function tint(hex, k) { var c = new THREE.Color(hex); c.multiplyScalar(k); return c.getHex(); }
+    // Modeled on the real campus (aerials, driveway street view): fieldstone camp barn, white farmhouse with red shutters, cream metal PickleBarn, open green-roof pavilion
     function dressUp(b, gy, shell) {   // shell: roof, trim and foundation only (walls are built elsewhere)
-      var along = b.w >= b.d, S = along ? b.d : b.w, L = along ? b.w : b.d, H = b.h, big = H >= 5.5, farm = b.key === 'house', metal = b.roof === 0x3f8a80;
+      var along = b.w >= b.d, S0 = along ? b.d : b.w, L0 = along ? b.w : b.d, metal = b.roof === 0x3f8a80;
       var M = new THREE.Matrix4().makeRotationY((b.rot || 0) + (along ? Math.PI / 2 : 0)); M.setPosition(o.x + b.x, gy, o.z + b.z);
-      var T = new THREE.Matrix4(), T2 = new THREE.Matrix4(), W = GFX.mat(shell ? 'board' : big && !farm ? 'siding' : farm ? 'siding' : 'board', { vc: true }), PT = GFX.mat('paint', { vc: true }), ST = GFX.mat('stone', { vc: true }), GL = GFX.glassMat(), RF = GFX.mat(metal ? 'metal' : 'shingle', { vc: true });
-      var wall = tint(b.wall, 0.86), trim = 0xe4e2da, roofC = metal ? tint(b.roof, 0.85) : tint(b.roof, 0.95);
+      var T = new THREE.Matrix4(), T2 = new THREE.Matrix4(), PT = GFX.mat('paint', { vc: true }), ST = GFX.mat('stone', { vc: true }), GL = GFX.glassMat(), BD = GFX.mat('board', { vc: true }), SD = GFX.mat('siding', { vc: true }), FS = GFX.mat('field', { vc: true }), RF = GFX.mat(metal ? 'metal' : 'shingle', { vc: true });
+      var wall = tint(b.wall, 0.88), WHITE = 0xe4e2da, BROWN = 0x5a3f33, roofC = tint(b.roof, metal ? 0.85 : 1), K;
       function put(m, g, x, y, z, ry, rz, hex) { T.makeRotationFromEuler(new THREE.Euler(0, ry || 0, rz || 0, 'YXZ')); T.setPosition(x, y, z); BT.add(m, g, T2.multiplyMatrices(M, T), hex); }
-      if (!shell) put(W, GFX.boxM(S, H, L), 0, H / 2, 0, 0, 0, wall);
-      if (!shell) put(ST, GFX.boxM(S + 0.14, 0.95, L + 0.14), 0, -0.05, 0, 0, 0, 0xb5ada0);
-      else { // stone skirt around the outside only: open floor inside, gap at the drive-in door
-        var sw = (S - 7.5) / 2; [-1, 1].forEach(function (k) { put(ST, GFX.boxM(0.12, 0.95, L + 0.6), k * (S / 2 + 0.24), -0.05, 0, 0, 0, 0xb5ada0); put(ST, GFX.boxM(sw, 0.95, 0.12), k * (S / 2 - sw / 2), -0.05, L / 2 + 0.24, 0, 0, 0xb5ada0); });
-        put(ST, GFX.boxM(S + 0.6, 0.95, 0.12), 0, -0.05, -L / 2 - 0.24, 0, 0, 0xb5ada0);
+      function late(x0, x1, z0, z1) { if (!along || b.rot) return; LATE.push({ x0: o.x + b.x + z0, x1: o.x + b.x + z1, z0: o.z + b.z - x1, z1: o.z + b.z - x0, top: gy + 2.5 }); }  // local footprint -> world box
+      // one gabled block. ridge runs along local z; local -x faces Landisville Rd
+      function block(k) {
+        K = k; var S = k.S, L = k.L, H = k.H, X = k.x || 0, Z = k.z || 0, tr = k.trim || WHITE, rise = S * (k.pitch || 0.35), run = S * 0.5 + (k.eave || S * 0.05), a = Math.atan2(rise, run), SL = Math.hypot(rise, run), LO = L + (k.over === undefined ? 0.8 : k.over), th = 0.16; k.rise = rise; k.run = run; k.a = a;
+        if (!k.open) { if (!shell) put(k.W, GFX.boxM(S, H, L), X, H / 2, Z, 0, 0, k.hex); if (k.base !== false && !shell) put(ST, GFX.boxM(S + 0.12, 0.8, L + 0.12), X, -0.05, Z, 0, 0, 0xb0a89c);
+          if (k.corners !== false) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { put(PT, GFX.boxM(0.22, H, 0.22), X + c[0] * (S / 2 - 0.06), H / 2, Z + c[1] * (L / 2 - 0.06), 0, 0, tr); }); }
+        [-1, 1].forEach(function (s) {
+          put(RF, GFX.boxM(SL + 0.05, th, LO, s), X + s * run / 2 + s * Math.sin(a) * 0.05, rise / 2 + H + Math.cos(a) * 0.05, Z, 0, -s * a, k.roof || roofC);
+          put(PT, GFX.boxM(0.1, 0.22, LO), X + s * (run + 0.02), H - 0.02, Z, 0, 0, tr);
+          [-1, 1].forEach(function (e) { put(PT, GFX.boxM(SL, 0.22, 0.08), X + s * run / 2, H + rise / 2 - 0.1, Z + e * (LO / 2 - 0.02), 0, -s * a, tr); });
+        });
+        put(RF, GFX.boxM(0.32, 0.12, LO, 1), X, H + rise + 0.08, Z, 0, 0, tint(k.roof || roofC, 0.8));
+        if (k.open) return;
+        var h1 = rise * (1 - (S / 2) / run), sh = new THREE.Shape(); sh.moveTo(-S / 2, 0); sh.lineTo(S / 2, 0); sh.lineTo(S / 2, h1); sh.lineTo(0, rise); sh.lineTo(-S / 2, h1); sh.lineTo(-S / 2, 0);
+        put(k.W, new THREE.ExtrudeGeometry(sh, { depth: L, bevelEnabled: false }), X, H - 0.01, Z - L / 2, 0, 0, k.hex);
       }
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (k) { put(PT, GFX.boxM(0.24, H, 0.24), k[0] * (S / 2 - 0.07), H / 2, k[1] * (L / 2 - 0.07), 0, 0, trim); });
-      // roof: two thick slabs over a siding-covered attic
-      var rise = S * 0.35, run = S * 0.55, a = Math.atan2(rise, run), SL = Math.hypot(rise, run), LO = L * 1.04 + 0.3, th = 0.16;
-      [-1, 1].forEach(function (s) {
-        put(RF, GFX.boxM(SL + 0.05, th, LO, s), s * run / 2 + s * Math.sin(a) * th * 0.3, rise / 2 + H + Math.cos(a) * th * 0.3, 0, 0, -s * a, roofC);
-        put(PT, GFX.boxM(0.1, 0.24, LO), s * (run + 0.02), H - 0.02, 0, 0, 0, trim);                                   // fascia / gutter
-        [-1, 1].forEach(function (e) { put(PT, GFX.boxM(SL, 0.24, 0.08), s * run / 2, H + rise / 2 - 0.1, e * (LO / 2 - 0.02), 0, -s * a, trim); }); // rake boards
-      });
-      put(RF, GFX.boxM(0.34, 0.12, LO, 1), 0, H + rise + 0.1, 0, 0, 0, tint(b.roof, 0.7));
-      var h1 = rise * (1 - (S / 2) / run), A = [[-S / 2, 0], [S / 2, 0], [S / 2, h1], [0, rise], [-S / 2, h1]], sh = new THREE.Shape(); sh.moveTo(A[0][0], A[0][1]); A.slice(1).forEach(function (q) { sh.lineTo(q[0], q[1]); }); sh.lineTo(A[0][0], A[0][1]);
-      put(W, new THREE.ExtrudeGeometry(sh, { depth: L, bevelEnabled: false }), 0, H - 0.01, -L / 2, 0, 0, wall);
-      if (shell) return;
-      // things that hang on a wall: face 0/1 = long sides (-x/+x), 2/3 = gable ends (-z/+z); t = distance along the wall
-      function on(face, t, y, outBy, m, g, hex) { var s = face % 2 ? 1 : -1; if (face < 2) put(m, g, s * (S / 2 + outBy), y, t, s * Math.PI / 2, 0, hex); else put(m, g, t, y, s * (L / 2 + outBy), s > 0 ? 0 : Math.PI, 0, hex); }
-      function win(f, t, y, w, h) {
-        on(f, t, y, 0.02, PT, GFX.boxM(w + 0.24, h + 0.24, 0.1), trim); on(f, t, y, 0.05, GL, GFX.boxM(w, h, 0.07)); on(f, t, y, 0.07, PT, GFX.boxM(0.04, h, 0.06), trim); on(f, t, y, 0.07, PT, GFX.boxM(w, 0.05, 0.07), trim); on(f, t, y - h / 2 - 0.14, 0.08, PT, GFX.boxM(w + 0.4, 0.08, 0.22), trim);
-        if (farm) [-1, 1].forEach(function (s) { on(f, t + s * (w / 2 + 0.36), y, 0.03, PT, GFX.boxM(0.42, h + 0.1, 0.08), 0x2f4238); });
+      // things that hang on a wall of the current block: face 0/1 = long sides (-x/+x), 2/3 = ends (-z/+z); t = distance along the wall
+      function on(face, t, y, outBy, m, g, hex) { var s = face % 2 ? 1 : -1, X = K.x || 0, Z = K.z || 0; if (face < 2) put(m, g, X + s * (K.S / 2 + outBy), y, Z + t, s * Math.PI / 2, 0, hex); else put(m, g, X + t, y, Z + s * (K.L / 2 + outBy), s > 0 ? 0 : Math.PI, 0, hex); }
+      function win(f, t, y, w, h, shut) {
+        on(f, t, y, 0.02, PT, GFX.boxM(w + 0.22, h + 0.22, 0.1), WHITE); on(f, t, y, 0.05, GL, GFX.boxM(w, h, 0.07)); on(f, t, y, 0.07, PT, GFX.boxM(0.04, h, 0.06), WHITE); on(f, t, y, 0.07, PT, GFX.boxM(w, 0.05, 0.07), WHITE);
+        if (shut) [-1, 1].forEach(function (s) { on(f, t + s * (w / 2 + 0.34), y, 0.03, PT, GFX.boxM(0.4, h + 0.1, 0.08), shut); });
       }
-      function door(f, t, w, hex) { on(f, t, 1.35, 0.03, PT, GFX.boxM(w + 0.28, 2.3, 0.12), trim); on(f, t, 1.32, 0.06, PT, GFX.boxM(w, 2.12, 0.1), hex); on(f, t, 1.85, 0.08, GL, GFX.boxM(w * 0.62, 0.7, 0.08)); on(f, t, 0.2, 0.5, ST, GFX.boxM(w + 0.9, 0.4, 1), 0xb5ada0); on(f, t + w * 0.36, 1.25, 0.13, PT, GFX.boxM(0.07, 0.07, 0.08), 0x8c7a45); }
-      var shed = H < 2.8, floors = big ? 2 : 1, FH = H / floors, ww = big ? 1 : 0.85, wh = big ? 1.45 : 0.95;
-      for (var f = 0; f < 4; f++) {
-        var len = f < 2 ? L : S, n = Math.max(1, Math.floor((len - 1.4) / (big ? 2.9 : 2.6)));
-        if (shed) { if (f === 0) on(0, 0, 1.15, 0.03, PT, GFX.boxM(1.6, 1.9, 0.1), 0x4d4740); continue; }
-        for (var fl = 0; fl < floors; fl++) for (var i = 0; i < n; i++) { var t = (i + 0.5) / n * (len - 1) - (len - 1) / 2; if (f === 0 && fl === 0 && Math.abs(t) < 1.5) continue; win(f, t, fl * FH + (big ? FH * 0.56 : H * 0.58), ww, wh); }
-        if (f > 1 && big) win(f, 0, H + rise * 0.36, 0.8, 1);
+      function door(f, t, w, hex, step) { on(f, t, 1.2, 0.03, PT, GFX.boxM(w + 0.26, 2.3, 0.12), WHITE); on(f, t, 1.17, 0.06, PT, GFX.boxM(w, 2.12, 0.1), hex); on(f, t, 1.55, 0.08, GL, GFX.boxM(w * 0.62, 1.05, 0.08)); if (step !== false) on(f, t, 0.08, 0.5, ST, GFX.boxM(w + 0.7, 0.2, 1), 0xb0a89c); }
+
+      if (shell) {                                            // PickleBarn: low brown roof, light band under the eaves, small windows and a center door on the road side
+        block({ S: S0, L: L0, H: b.h, pitch: 0.2, W: GFX.mat('metal', { vc: true }), hex: wall, trim: 0x6a4d3e });
+        [0, 1].forEach(function (f) { on(f, 0, b.h - 0.85, 0.22, PT, GFX.boxM(L0 - 1.5, 1.1, 0.06), 0xeef2f0); for (var q = 0; q < 14; q++) on(f, (q / 13 - 0.5) * (L0 - 1.5), b.h - 0.85, 0.25, PT, GFX.boxM(0.1, 1.1, 0.06), 0xcfc6ac); });
+        K.S += 0.4; win(0, -L0 * 0.33, 1.9, 1.3, 0.9); win(0, L0 * 0.3, 1.9, 1.3, 0.9); door(0, 0, 1, 0xdcd6c4, false); on(1, 0, 2, 0.05, PT, GFX.boxM(3.6, 3.8, 0.1), 0xd9ceb0);
+        var W0 = S0 + 0.6, sw = (S0 - 7.5) / 2; [-1, 1].forEach(function (k) { put(ST, GFX.boxM(0.12, 0.7, L0 + 0.6), k * (S0 / 2 + 0.24), -0.1, 0, 0, 0, 0xb0a89c); put(ST, GFX.boxM(sw, 0.7, 0.12), k * (S0 / 2 - sw / 2), -0.1, L0 / 2 + 0.24, 0, 0, 0xb0a89c); }); put(ST, GFX.boxM(W0, 0.7, 0.12), 0, -0.1, -L0 / 2 - 0.24, 0, 0, 0xb0a89c);
+        return;
       }
-      if (!shed) door(0, 0, big ? 1.3 : 0.95, farm ? 0x7d2f28 : metal ? 0x2f625c : 0x5a4433);
-      if (farm) {                                             // front porch and chimney
-        var px = -S / 2 - 1.05, PL = L * 0.62;
-        put(PT, GFX.boxM(2.1, 0.3, PL), px, 0.2, 0, 0, 0, 0x8b8578); put(RF, GFX.boxM(2.6, 0.12, PL + 0.5, -1), px, 3.05, 0, 0, 0.16, roofC); put(PT, GFX.boxM(0.12, 0.24, PL + 0.3), px - 0.95, 2.78, 0, 0, 0, trim);
-        for (var k = 0; k < 5; k++) put(PT, GFX.boxM(0.16, 2.4, 0.16), px - 0.92, 1.55, (k / 4 - 0.5) * (PL - 0.3), 0, 0, trim);
-        put(ST, GFX.boxM(1.2, rise + 1.6, 1.2), S * 0.12, H + (rise + 1.6) / 2, L * 0.36, 0, 0, 0xa89c8c);
-        LATE.push({ x0: o.x + b.x - PL / 2, x1: o.x + b.x + PL / 2, z0: o.z + b.z + b.d / 2, z1: o.z + b.z + b.d / 2 + 2.1 });
+      if (b.key === 'camp') {
+        // cream two-story addition on the west end, with the outside stair
+        block({ S: 9, L: 4.6, H: 5.4, x: 0, z: -6.7, W: SD, hex: wall, trim: BROWN, over: 0.5 }); win(1, 0.4, 4, 1.3, 0.8); win(1, 0.9, 1.4, 0.8, 0.9); win(0, 0, 4, 1, 1.1); door(0, 0, 1, 0xe9e6dc); win(2, 0, 4, 1, 1);
+        door(1, -1.4, 0.9, 0xe9e6dc, false); put(PT, GFX.boxM(1.3, 0.12, 1.5), 5.15, 2.75, -8.1, 0, 0, 0x8a7a66); [[4.7, -8.75], [5.7, -8.75], [5.7, -7.45]].forEach(function (p) { put(PT, GFX.boxM(0.12, 3.8, 0.12), p[0], 1.9, p[1], 0, 0, 0x8a7a66); });
+        for (var st = 0; st < 11; st++) put(PT, GFX.boxM(1.1, 0.06, 0.32), 5.15, 2.6 - st * 0.245, -7.2 + st * 0.28, 0, 0, 0x8a7a66); late(4.5, 5.8, -8.9, -4.2);
+        // fieldstone barn
+        block({ S: 12, L: 13.4, H: 7.5, x: 0, z: 2.3, W: FS, hex: 0xc9b49c, corners: false, base: false, trim: BROWN, over: 0.7 }); var Z = 2.3, HL = 6.7;
+        [-1, 1].forEach(function (s) { for (var i = 0; i < 4; i++) { var f = 0.42; T.makeRotationFromEuler(new THREE.Euler(0, 0, -s * K.a, 'YXZ')); T.setPosition(s * K.run * f + s * Math.sin(K.a) * 0.15, 7.5 + K.rise * (1 - f) + Math.cos(K.a) * 0.15, Z - 4.4 + i * 2.9); BT.add(PT, GFX.boxM(1.25, 0.1, 0.85), T2.multiplyMatrices(M, T), 0x8d8f90); T.elements[13] += 0.03; BT.add(GL, GFX.boxM(1.05, 0.12, 0.66), T2.multiplyMatrices(M, T)); } });
+        // parking-lot side: three little entry vestibules, framed upstairs window, wide lower window, downspouts
+        [0.1, 0.42, 0.84].forEach(function (f) { var t = HL - f * 13.4, z = Z + t; put(SD, GFX.boxM(1.3, 2.35, 1.8), 6.6, 1.18, z, 0, 0, wall); var gs = new THREE.Shape(); gs.moveTo(-0.9, 0); gs.lineTo(0.9, 0); gs.lineTo(0, 0.62); gs.lineTo(-0.9, 0); put(SD, new THREE.ExtrudeGeometry(gs, { depth: 1.3, bevelEnabled: false }), 5.95, 2.35, z, Math.PI / 2, 0, wall);
+          [-1, 1].forEach(function (s) { var g = GFX.boxM(1.55, 0.09, 1.3, 0); g.rotateX(s * 0.6); put(RF, g, 6.6, 2.68, z + s * 0.52, 0, 0, 0x4e4039); });
+          var keep = K.S; K.S = 14.5; door(1, t, 0.95, 0xf1efe8, false); K.S = keep; late(5.9, 7.3, z - 0.95, z + 0.95); });
+        on(1, HL - 0.57 * 13.4, 3.9, 0.02, SD, GFX.boxM(1.6, 2, 0.1), wall); win(1, HL - 0.57 * 13.4, 3.95, 0.85, 1.4); on(1, HL - 0.68 * 13.4, 1.35, 0.02, SD, GFX.boxM(2.2, 1.5, 0.1), wall); win(1, HL - 0.68 * 13.4, 1.45, 1.7, 0.8);
+        [-1, 1].forEach(function (s) { on(1, s * (HL - 0.15), 3.75, 0.08, PT, GFX.boxM(0.12, 7.4, 0.12), BROWN); });
+        // east gable: loft window, narrow window, cream lean-to
+        win(3, 0, 9.2, 0.8, 1); win(3, 0.6, 5.6, 0.5, 1.6); put(SD, GFX.boxM(6.4, 2.5, 2), 1.6, 1.25, 10, 0, 0, wall); var lr = GFX.boxM(6.9, 0.12, 2.4, 0); lr.rotateX(0.3); put(RF, lr, 1.6, 2.85, 10, 0, 0, 0x5b4a41); K.L += 4; win(3, 0.4, 1.4, 1.5, 0.8); win(3, 3, 1.4, 0.8, 0.8); K.L -= 4; late(-1.7, 4.9, 9, 11.1);
+        // courtyard side: dark barn-red boards with a white door
+        on(0, 0, 3.75, 0.04, BD, GFX.boxM(13.2, 7.5, 0.1), 0x5e3a33); K.S += 0.1; door(0, -2.6, 1.1, 0xf1efe8); win(0, 1.4, 1.7, 1.1, 1.1); win(0, 4.4, 1.7, 1.1, 1.1); win(0, -2.6, 5.2, 1, 1.2); win(0, 2.6, 5.2, 1, 1.2);
+        return;
       }
-      if (b.key === 'camp') [-5, 0, 5].forEach(function (z) { // dormers on the front roof
-        var fx = -4.2, y0 = H + 0.95;
-        put(W, GFX.boxM(3, 2, 2), fx + 1.5, y0 + 1, z, 0, 0, wall);
-        put(PT, GFX.boxM(0.08, 1.2, 1.24), fx - 0.02, y0 + 1.22, z, 0, 0, trim); put(GL, GFX.boxM(0.08, 1, 1.04), fx - 0.05, y0 + 1.22, z); put(PT, GFX.boxM(0.08, 1, 0.05), fx - 0.07, y0 + 1.22, z, 0, 0, trim);
-        var ds = new THREE.Shape(); ds.moveTo(-1, 0); ds.lineTo(1, 0); ds.lineTo(0, 0.75); ds.lineTo(-1, 0); put(W, new THREE.ExtrudeGeometry(ds, { depth: 3, bevelEnabled: false }), fx, y0 + 2, z, Math.PI / 2, 0, wall);
-        [-1, 1].forEach(function (s) { var g = GFX.boxM(3.3, 0.1, 1.42, 0); g.rotateX(s * Math.atan2(0.75, 1)); put(RF, g, fx + 1.45, y0 + 2.42, z + s * 0.56, 0, 0, roofC); });
-      });
+      if (b.key === 'house') {
+        var RED = 0x7c2b27;
+        block({ S: 13.5, L: 6.2, H: 3.4, x: 2, z: -6.9, W: BD, hex: 0x86644f, trim: BROWN, pitch: 0.38, over: 0.6 }); win(0, 0.4, 1.7, 1.4, 1.2); win(2, 0, 4.9, 1.2, 0.9); win(2, -3.4, 1.7, 1, 1.1); win(2, 3, 1.7, 1, 1.1);
+        block({ S: 13.5, L: 13.8, H: 6.4, x: 2, z: 3.1, W: SD, hex: 0xe6e3da, pitch: 0.26 });
+        for (var f0 = 0; f0 < 4; f0++) { var n0 = f0 < 2 ? 4 : 3, ln = f0 < 2 ? 13.8 : 13.5; if (f0 === 2) continue; for (var fl = 0; fl < 2; fl++) for (var q0 = 0; q0 < n0; q0++) { var t0 = ((q0 + 0.5) / n0 - 0.5) * (ln - 1); if (f0 === 0 && !fl && q0 === 1) continue; win(f0, t0, fl ? 4.85 : 1.85, 0.95, 1.4, RED); } }
+        door(0, -1.6, 1.1, 0xefece4, false);
+        // full-width porch with a brown shed roof
+        put(PT, GFX.boxM(4.1, 0.24, 19.4), -6.85, 0.12, 0, 0, 0, 0x8b8578); put(RF, GFX.boxM(4.6, 0.12, 20, -1), -6.9, 3.18, 0, 0, 0.16, roofC); put(PT, GFX.boxM(0.12, 0.22, 19.8), -9.05, 2.78, 0, 0, 0, WHITE);
+        for (var p0 = 0; p0 < 8; p0++) put(PT, GFX.boxM(0.15, 2.6, 0.15), -8.8, 1.45, (p0 / 7 - 0.5) * 19, 0, 0, WHITE);
+        return;
+      }
+      if (b.key === 'pavilion') {                             // green-roof pavilion: open sides, picnic tables
+        block({ S: S0, L: L0, H: b.h, open: true, pitch: 0.24, over: 0.5 }); put(ST, GFX.boxM(S0, 0.12, L0), 0, 0.06, 0, 0, 0, 0xc4c0b6);
+        for (var px = -1; px < 2; px += 2) for (var pz = 0; pz < 5; pz++) put(PT, GFX.boxM(0.22, b.h, 0.22), px * (S0 / 2 - 0.25), b.h / 2, (pz / 4 - 0.5) * (L0 - 0.5), 0, 0, 0xe0dccf);
+        for (var tx = -1; tx < 2; tx++) for (var tz = -1; tz < 2; tz++) { put(BD, GFX.boxM(0.9, 0.08, 2.4), tx * 3.8, 0.85, tz * 4, 0, 0, 0x9b7552); [-0.85, 0.85].forEach(function (q) { put(BD, GFX.boxM(0.3, 0.07, 2.4), tx * 3.8 + q, 0.5, tz * 4, 0, 0, 0x9b7552); }); put(PT, GFX.boxM(1.6, 0.8, 0.1), tx * 3.8, 0.45, tz * 4, 0, 0, 0x6b5038); }
+        return;
+      }
+      var run = b.key === 'run', shed = b.h < 2.8, sid = b.w === 13;
+      block({ S: S0, L: L0, H: b.h, W: sid ? SD : BD, hex: wall, trim: run ? BROWN : metal ? WHITE : 0xd9cba6, over: Math.min(0.7, L0 * 0.08), pitch: run ? 0.25 : 0.32 });
+      if (run) { for (var r0 = 0; r0 < 7; r0++) on(0, (r0 - 3) * 3.9, 1.35, 0.02, PT, GFX.boxM(3.4, 2.4, 0.06), 0x231c18); return; }
+      if (shed) { on(0, 0, 1.15, 0.03, PT, GFX.boxM(1.6, 1.9, 0.1), 0x2b2521); return; }
+      for (var f = 0; f < 4; f++) { var len = f < 2 ? L0 : S0, n = Math.max(1, Math.floor((len - 1.4) / 3)); for (var i = 0; i < n; i++) { var t = (i + 0.5) / n * (len - 1) - (len - 1) / 2; if (f === 0 && Math.abs(t) < 1.5) continue; win(f, t, b.h * 0.56, 0.85, 0.95); } }
+      door(0, 0, 0.95, metal ? 0x2f625c : 0xe9e2cc);
     }
     // buildings
     BUILDINGS.forEach(function (b) {
@@ -897,7 +929,10 @@ var CAMPUSMAP = (function () {
     var turf = flat(8, 10, lamb(0x56b04a), 12, -4, 0.1);
     // courtyard walls (open on the lot side)
     var wall = lamb(0xeae6dc), cy0 = ground(3, -2);
-    [[3, -13.5, 30, 0.4], [-12, -2, 0.4, 23], [3, 9.5, 30, 0.4]].forEach(function (wv) { var wm = new THREE.Mesh(new THREE.BoxGeometry(wv[2], 1.6, wv[3]), wall); wm.position.set(o.x + wv[0], cy0 + 0.8, o.z + wv[1]); add(wm); cb.solid(o.x + wv[0] - wv[2] / 2, o.x + wv[0] + wv[2] / 2, o.z + wv[1] - wv[3] / 2, o.z + wv[1] + wv[3] / 2, cy0 + 1.6); });
+    [[3, -13.5, 30, 0.4], [-12, -2, 0.4, 23], [3, 9.5, 30, 0.4]].forEach(function (wv) { var wl = Math.max(wv[2], wv[3]), wx = wv[2] > wv[3], WM = new THREE.Matrix4(), WP = GFX.mat('paint', { vc: true });
+      function wp(m, w, h, t, y, hex) { WM.makeTranslation(o.x + wv[0] + (wx ? t : 0), cy0 + y, o.z + wv[1] + (wx ? 0 : t)); BT.add(m, GFX.boxM(wx ? w : 0.06, h, wx ? 0.06 : w), WM, hex); }
+      WM.makeTranslation(o.x + wv[0], cy0 + 0.3, o.z + wv[1]); BT.add(GFX.mat('stone', { vc: true }), GFX.boxM(wv[2], 0.6, wv[3]), WM, 0x8f8f8d);
+      wp(WP, wl, 0.1, 0, 0.72, 0xf2f2ee); wp(WP, wl, 0.1, 0, 1.52, 0xf2f2ee); for (var pk = 0; pk <= wl / 0.22; pk++) wp(WP, 0.1, 0.85, pk * 0.22 - wl / 2, 1.1, 0xf2f2ee); for (var pq = 0; pq <= 10; pq++) { WM.makeTranslation(o.x + wv[0] + (wx ? (pq / 10 - 0.5) * wl : 0), cy0 + 1.1, o.z + wv[1] + (wx ? 0 : (pq / 10 - 0.5) * wl)); BT.add(WP, GFX.boxM(0.16, 1.05, 0.16), WM, 0xf2f2ee); } cb.solid(o.x + wv[0] - wv[2] / 2, o.x + wv[0] + wv[2] / 2, o.z + wv[1] - wv[3] / 2, o.z + wv[1] + wv[3] / 2, cy0 + 1.6); });
     // ---------- split-rail fences (weathered gray wood, 3 rails, like the street-view photos) — field lines, paddocks and the road frontage ----------
     (function fences() {
       var posts = [], rails = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(), p = new THREE.Vector3();
@@ -1075,7 +1110,7 @@ var CAMPUSMAP = (function () {
     minigolf: { x: 96, z: -119 }, sand: { x: 125, z: -54 }, range: { x: 68, z: -62 }, archery: { x: 192, z: -8 }, gaga: { x: 177, z: 51 }, dropoff: { x: 104, z: 62 }, garden: { x: -6, z: 88 }, orchard: { x: 70, z: 92 }, gazebo: { x: 160, z: 50 }, entrance: { x: 97, z: 112 }, bridge: { x: BRIDGE.x, z: creekZ(BRIDGE.x) }
   };
 
-  return { LATE: LATE, grassOK: grassOK, POND: POND, POOL: POOL, KIDDIE: KIDDIE, BRIDGE: BRIDGE, creekZ: creekZ, waterCarve: waterCarve, poolHeight: poolHeight, onBridge: onBridge,
+  return { PINES: PINES, LATE: LATE, grassOK: grassOK, POND: POND, POOL: POOL, KIDDIE: KIDDIE, BRIDGE: BRIDGE, creekZ: creekZ, waterCarve: waterCarve, poolHeight: poolHeight, onBridge: onBridge,
     isWaterArea: isWaterArea, pondSD: pondSD, LABELS: LABELS, BUILDINGS: BUILDINGS, BARN: BARN, barnFloor: barnFloor, build: build, treeOK: treeOK, inside: inside, roadAt: roadAt, ROADS: ROADS, SPOTS: SPOTS, smooth: smooth };
 })();
 
@@ -1190,7 +1225,7 @@ CM.build(scene, { x: 0, z: 0 }, groundH, {
 })();
 // trees
 (function () {
-  var N = 1100, F = GFX.forest(scene, N);
+  var N = 1100, F = GFX.forest(scene, N + CM.PINES.length);
   var m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new V3(), n = 0, tries = 0;
   while (n < N && tries < 20000) {
     tries++;
@@ -1204,6 +1239,7 @@ CM.build(scene, { x: 0, z: 0 }, groundH, {
     F.add(x, h, z, sc, rnd() < 0.2);
     circles.push({ x: x, z: z, r: 0.7 * sc }); n++;
   }
+  CM.PINES.forEach(function (p) { F.add(p[0], groundH(p[0], p[1]), p[1], p[2], true); circles.push({ x: p[0], z: p[1], r: 0.8 }); });
   F.finish();
 })();
 
