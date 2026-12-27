@@ -382,7 +382,7 @@ var GFX = (function () {
   // ================= Realistic surfaces (all drawn in code, nothing to download) =================
   // Each surface is a tiling texture measured in meters, plus a bump (normal) map on computers. Phones use the lighter version.
   var P = { asphalt: [5, 1.0, 0.94], gravel: [2.6, 1.5, 0.97], dirt: [4, 1.6, 1], sand: [3, 0.8, 1], mulch: [2, 2.8, 1], grass: [5.5, 1.6, 1], siding: [1.6, 2.2, 0.75],
-    board: [1.6, 2.4, 0.85], shingle: [2, 2.2, 0.95], metal: [2, 2.2, 0.42], stone: [2.2, 3, 0.95], field: [2.6, 3, 0.96], wood: [1.4, 1.4, 0.9] }; // [tile size in m, bump strength, roughness]
+    board: [1.6, 2.4, 0.85], shingle: [2, 2.2, 0.95], metal: [2, 2.2, 0.42], stone: [2.2, 3, 0.95], field: [2.6, 3, 0.96], wood: [1.4, 1.4, 0.9], brick: [2.4, 1.6, 0.92], concrete: [6, 1.0, 0.93], tile: [2.4, 3, 0.8] }; // [tile size in m, bump strength, roughness]
   function h2(x, y, s) { var n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 982451653) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; }
   function vn(u, v, per, s) { var x = u * per, y = v * per, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, m = function (k) { return (k % per + per) % per; }; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
     var p = h2(m(i), m(j), s), q = h2(m(i + 1), m(j), s), r = h2(m(i), m(j + 1), s), t = h2(m(i + 1), m(j + 1), s); return (p + (q - p) * a) * (1 - b) + (r + (t - r) * a) * b; }
@@ -407,6 +407,9 @@ var GFX = (function () {
     stone: function (u, v, x, y) { cells(u + 0.02 * vn(u, v, 10, 79), v, 5, 9, 80); var e = st(0.05, 0.16, W[1] - W[0]), i = W[2], g = fbm(u, v, 16, 81); return [e * (0.5 + 0.38 * i + 0.22 * g) + (1 - e) * 0.86, e * (0.7 + 0.3 * g), e * (i - 0.45) * 0.22]; },
     field: function (u, v, x, y) { cells(u + 0.03 * vn(u, v, 12, 179), v + 0.012 * vn(u, v, 9, 178), 8, 19, 180); var e = st(0.05, 0.2, W[1] - W[0]), i = W[2], g = fbm(u, v, 20, 181); return [e * (0.36 + 0.42 * i + 0.24 * g) + (1 - e) * 0.9, e * (0.6 + 0.4 * g), e * (i - 0.35) * 0.3]; },
     wood: function (u, v, x, y) { var g = h2(x, Math.floor(y / 40), 85) * 0.3 + vn(u * 1, v * 0.999, 9, 86) * 0.4 + vn(u, v, 40, 87) * 0.3; return [0.62 + g * 0.45, g, 0]; },
+    brick: function (u, v, x, y) { var r = v * 32, row = Math.floor(r), f = r - row, c = u * 11 + (row % 2) * 0.5, k = Math.floor(c), g = c - k, id = h2((k % 11 + 11) % 11, row, 201), m = st(0.02, 0.16, f) * st(1, 0.86, f) * st(0.01, 0.05, g) * st(1, 0.96, g), w = fbm(u, v, 3, 203); return [(m * (0.62 + 0.3 * id) + (1 - m) * 0.93) * (0.88 + w * 0.22) + (h2(x, y, 204) - 0.5) * 0.07, m * (0.8 + 0.2 * id), m * (id - 0.5) * 0.12]; },
+    concrete: function (u, v, x, y) { var f = fbm(u, v, 4, 211), b = h2(Math.floor(v * 26), 0, 213), l = v * 26 - Math.floor(v * 26), s = vn(u, v * 0.999, 12, 215), g = h2(x, y, 217); return [0.72 + f * 0.24 + (b - 0.5) * 0.07 + (s - 0.5) * 0.06 + (g - 0.5) * 0.06 - (l < 0.06 ? 0.05 : 0), f * 0.4 + b * 0.25 + g * 0.12, (f - 0.5) * 0.07]; },
+    tile: function (u, v, x, y) { var c = u * 12, k = Math.floor(c), g = c - k, r = v * 8, row = Math.floor(r), f = r - row, a = Math.sin(g * Math.PI), id = h2(k, row, 221); return [(0.42 + 0.58 * a) * (0.72 + 0.28 * st(0, 0.14, f)) * (0.72 + 0.34 * id), a * 0.8 + (1 - f) * 0.25, (id - 0.5) * 0.12]; },
     grass: null };
   var texCache = {}, matCache = {};
   function wrapT(c) { var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = lowEnd ? 4 : 8; return t; }
@@ -509,6 +512,63 @@ var GFX = (function () {
   }
 
 
+
+  // ================= Sky, clouds, water, windows (shared) =================
+  // Same horizon color as the fog, warm glow around the sun, thin high cloud on computers
+  var SKYGLSL = 'float sh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }' +
+    'float sn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(sh(i),sh(i+vec2(1,0)),f.x),mix(sh(i+vec2(0,1)),sh(i+vec2(1,1)),f.x),f.y); }' +
+    'vec3 skyCol(vec3 d){ float h = max(d.y, 0.); vec3 c = mix(vec3(.77,.87,.96), vec3(.42,.64,.92), smoothstep(0., .16, h)); c = mix(c, vec3(.16,.38,.76), smoothstep(.1, .75, h));' +
+    ' float s = max(dot(normalize(d), normalize(vec3(.45,.8,.35))), 0.); c += vec3(1.,.93,.78) * (pow(s, 900.) * 1.6 + pow(s, 40.) * .16 + pow(s, 6.) * .07);' +
+    (lowEnd ? '' : ' if (d.y > .03) { vec2 p = d.xz / (d.y + .12) * 1.4; p.x *= .45; float n = sn(p*2.)*.5 + sn(p*4.3)*.27 + sn(p*9.)*.15 + sn(p*19.)*.08; c = mix(c, vec3(.97,.98,1.), smoothstep(.5,.85,n) * .5 * smoothstep(.03,.25,d.y)); }') +
+    ' return c; }';
+  // Soft puffy clouds, all in one draw. list: [x, y, z, scale]
+  function clouds(scene, list) {
+    var n = 64, c = document.createElement('canvas'); c.width = c.height = n * 2; var x = c.getContext('2d'), im = x.createImageData(n * 2, n * 2), d = im.data, N = n * 2, i, j;
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) { var u = i / N, v = j / N, r = Math.hypot(u - 0.5, v - 0.5) * 2, f = fbm(u, v, 5, 131), a = st(1.0, 0.25, r + (f - 0.5) * 0.9), k = (j * N + i) * 4; d[k] = d[k + 1] = d[k + 2] = 225 + f * 30; d[k + 3] = Math.max(0, r > 0.97 ? 0 : a * 235); }
+    x.putImageData(im, 0, 0); var P0 = [], Q = [], S = [], ix = [], q = 0, K = lowEnd ? 12 : 22;
+    list.forEach(function (L, li) { for (var k = 0; k < K; k++) { var a = h2(k, li, 141) * 6.283, r = Math.sqrt(h2(k, li, 142)), up = Math.pow(h2(k, li, 143), 1.4) * (1 - r * 0.75), sz = (17 + h2(k, li, 144) * 15) * (1 - r * 0.35) * L[3];
+      for (var e = 0; e < 4; e++) { P0.push(L[0] + Math.cos(a) * r * 62 * L[3], L[1] + up * 30 * L[3], L[2] + Math.sin(a) * r * 34 * L[3]); Q.push(e === 0 || e === 3 ? -1 : 1, e < 2 ? -1 : 1); S.push(sz, 0.74 + up * 0.34); } ix.push(q, q + 1, q + 2, q, q + 2, q + 3); q += 4; } });
+    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P0, 3)); g.setAttribute('q', new THREE.Float32BufferAttribute(Q, 2)); g.setAttribute('s', new THREE.Float32BufferAttribute(S, 2)); g.setIndex(ix);
+    var m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: new THREE.CanvasTexture(c) } },
+      vertexShader: 'attribute vec2 q; attribute vec2 s; varying vec2 vU; varying float vS; varying float vD; void main(){ vec4 p = modelViewMatrix * vec4(position,1.); vD = length(p.xyz); p.xy += q * s.x * vec2(1.35,1.); vU = q*.5+.5; vS = s.y + q.y*.1; gl_Position = projectionMatrix * p; }',
+      fragmentShader: 'uniform sampler2D t; varying vec2 vU; varying float vS; varying float vD; void main(){ vec4 c = texture2D(t, vU); vec3 k = mix(vec3(.66,.72,.8), vec3(1.,.995,.98), clamp(vS,0.,1.)) * (.9 + .1*c.r); float far = smoothstep(900., 3600., vD); k = mix(k, vec3(.79,.88,.96), far*.75); gl_FragColor = vec4(k, c.a * .8 * smoothstep(8., 60., vD) * (1.-far*.55)); }' }));
+    m.frustumCulled = false; m.renderOrder = 5; scene.add(m); return m;
+  }
+  // Rippled water: tiling wave normals (animate .offset), reflects the sky
+  function rippleTex() {
+    var n = lowEnd ? 128 : 256, H = new Float32Array(n * n), c = document.createElement('canvas'), i, j; c.width = c.height = n; var x = c.getContext('2d'), im = x.createImageData(n, n), d = im.data;
+    for (j = 0; j < n; j++) for (i = 0; i < n; i++) { var u = i / n, v = j / n, w = fbm(u, v, 6, 151); H[j * n + i] = fbm(u + w * 0.12, v, 9, 153) + 0.5 * vn(u, v, 34, 157); }
+    for (j = 0; j < n; j++) for (i = 0; i < n; i++) { var a = (H[j * n + (i + n - 1) % n] - H[j * n + (i + 1) % n]) * 2.4, b = (H[(j + 1) % n * n + i] - H[(j + n - 1) % n * n + i]) * 2.4, L = 1 / Math.sqrt(a * a + b * b + 1), k = (j * n + i) * 4; d[k] = (a * L * 0.5 + 0.5) * 255; d[k + 1] = (b * L * 0.5 + 0.5) * 255; d[k + 2] = (L * 0.5 + 0.5) * 255; d[k + 3] = 255; }
+    x.putImageData(im, 0, 0); return wrapT(c);
+  }
+  function waterMat(tex, color) {
+    var ns = new THREE.Vector2(0.55, 0.55);
+    return lowEnd ? new THREE.MeshPhongMaterial({ color: color || 0x28505c, normalMap: tex, normalScale: ns, shininess: 90, specular: 0x5f7886, transparent: true, opacity: 0.9 })
+      : new THREE.MeshStandardMaterial({ color: color || 0x2a4a4c, normalMap: tex, normalScale: ns, roughness: 0.2, metalness: 0.15, envMapIntensity: 0.5, transparent: true, opacity: 0.94 });
+  }
+  function uvMeters(g, w, h, per) { var u = g.attributes.uv; for (var i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w / per, u.getY(i) * h / per); return g; }
+  // Window and door pictures: 0 sash, 1 arched, 2 shopfront, 3 office glass, 4 door, 5 hangar door, 6 shuttered, 7 dark arch
+  function winMat() {
+    if (matCache.win) return matCache.win;
+    var c = document.createElement('canvas'), A = lowEnd ? 1 : 2; c.width = c.height = 512 * A; var x = c.getContext('2d'); x.scale(A, A);
+    function glass(X, Y, w, h) { var g = x.createLinearGradient(X, Y, X + w * 0.4, Y + h); g.addColorStop(0, '#8ba3b5'); g.addColorStop(0.35, '#4f6474'); g.addColorStop(1, '#1f2b35'); x.fillStyle = g; x.fillRect(X, Y, w, h); }
+    function bars(X, Y, w, h, nx, ny, t, col) { x.fillStyle = col; for (var i = 1; i < nx; i++) x.fillRect(X + w * i / nx - t / 2, Y, t, h); for (i = 1; i < ny; i++) x.fillRect(X, Y + h * i / ny - t / 2, w, t); }
+    function sash(X, Y, w, h) { x.fillStyle = '#efece4'; x.fillRect(X, Y, w, h); x.fillStyle = '#8d8a82'; x.fillRect(X, Y + h - 5, w, 3); glass(X + 9, Y + 11, w - 18, h - 24); bars(X + 9, Y + 11, w - 18, h - 24, 3, 4, 2.5, '#efece4'); x.fillStyle = '#efece4'; x.fillRect(X + 9, Y + h / 2 - 5, w - 18, 7); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(X + 9, Y + 11, w - 18, 5); }
+    function arch(X, Y, w, h) { x.beginPath(); x.moveTo(X, Y + h); x.lineTo(X, Y + w / 2); x.arc(X + w / 2, Y + w / 2, w / 2, Math.PI, 0); x.lineTo(X + w, Y + h); x.closePath(); }
+    sash(2, 2, 124, 252);
+    x.save(); arch(130, 2, 124, 252); x.fillStyle = '#6f6a5e'; x.fill(); arch(137, 10, 110, 240); x.clip(); glass(130, 2, 124, 252); bars(137, 10, 110, 240, 4, 8, 4, '#d9d8d0'); x.restore();
+    x.fillStyle = '#2d2a27'; x.fillRect(256, 0, 128, 256); glass(262, 14, 38, 196); glass(340, 14, 38, 196); x.fillStyle = '#1f1c1a'; x.fillRect(302, 8, 36, 248); glass(307, 14, 26, 34); glass(307, 54, 26, 188); x.fillStyle = 'rgba(255,214,150,.28)'; x.fillRect(262, 90, 38, 118); x.fillRect(340, 90, 38, 118); x.fillStyle = '#55493d'; x.fillRect(258, 212, 44, 42); x.fillRect(338, 212, 44, 42);
+    glass(384, 0, 128, 256); bars(384, 0, 128, 256, 2, 1, 5, '#30343a'); x.fillStyle = '#30343a'; x.fillRect(384, 0, 128, 6); x.fillRect(384, 250, 128, 6); x.fillRect(384, 0, 4, 256); x.fillRect(508, 0, 4, 256); x.fillStyle = 'rgba(230,238,245,.22)'; x.fillRect(388, 6, 58, 80);
+    x.fillStyle = '#efece4'; x.fillRect(2, 258, 124, 252); x.fillStyle = '#ffffff'; x.fillRect(18, 296, 92, 214); x.fillStyle = '#7b2f28'; x.fillRect(20, 298, 88, 212); glass(20, 268, 88, 22); x.fillStyle = 'rgba(0,0,0,.25)'; [[30, 312], [68, 312], [30, 376], [68, 376], [30, 440], [68, 440]].forEach(function (q) { x.fillRect(q[0], q[1], 30, 52); }); x.fillStyle = '#d8b552'; x.fillRect(98, 408, 5, 10);
+    x.fillStyle = '#b9bfc4'; x.fillRect(128, 256, 128, 256); for (var i = 0; i < 32; i++) { x.fillStyle = i % 2 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.12)'; x.fillRect(128 + i * 4, 256, 2, 256); } x.fillStyle = '#5f666c'; [128, 159, 190, 221, 253].forEach(function (q) { x.fillRect(q, 256, 3, 256); }); x.fillRect(128, 256, 128, 6); glass(134, 290, 22, 40); glass(165, 290, 22, 40); glass(196, 290, 22, 40); glass(227, 290, 22, 40);
+    x.fillStyle = '#2e4238'; x.fillRect(258, 262, 28, 244); x.fillRect(354, 262, 28, 244); x.fillStyle = 'rgba(0,0,0,.3)'; for (i = 0; i < 40; i++) { x.fillRect(262, 268 + i * 6, 20, 2); x.fillRect(358, 268 + i * 6, 20, 2); } sash(288, 258, 64, 252);
+    x.save(); arch(386, 258, 124, 252); var dg = x.createLinearGradient(0, 258, 0, 510); dg.addColorStop(0, '#0d0c0b'); dg.addColorStop(1, '#3a352e'); x.fillStyle = dg; x.fill(); x.restore();
+    var t = new THREE.CanvasTexture(c); t.anisotropy = lowEnd ? 4 : 8; var o = { map: t, vertexColors: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 };
+    if (!lowEnd) { o.roughness = 0.35; o.metalness = 0; o.envMapIntensity = 0.55; }
+    return matCache.win = lowEnd ? new THREE.MeshLambertMaterial(o) : new THREE.MeshStandardMaterial(o);
+  }
+  function winGeo(cell, w, h) { var g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv, x0 = cell % 4 / 4, y0 = cell < 4 ? 0.5 : 0; for (var i = 0; i < 4; i++) u.setXY(i, x0 + 0.0015 + u.getX(i) * 0.247, y0 + 0.0015 + u.getY(i) * 0.497); return g; }
+
   // ================= Model kit: smooth shaped bodies, airfoil wings, real tires (shared by every vehicle and aircraft) =================
   var KIT = (function () {
     function geo(p, n, u, ix) { var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); if (n) g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); return g; }
@@ -575,7 +635,7 @@ var GFX = (function () {
     return { rbox: rbox, loft: loft, wing: wing, vfin: vfin, spin: spin, pipe: pipe, tire: tire, fender: fender, merge: merge, compact: compact };
   })();
 
-  return { KIT: KIT, mat: mat, glassMat: glassMat, boxM: boxM, batch: batch, clumps: clumps, tufts: tufts, surfTex: surfTex, engine: engine, setup: setup, follow: follow, upgrade: upgrade, grainTex: grainTex, forest: forest, lowEnd: lowEnd };
+  return { SKYGLSL: SKYGLSL, clouds: clouds, rippleTex: rippleTex, waterMat: waterMat, uvMeters: uvMeters, winMat: winMat, winGeo: winGeo, lowEnd: lowEnd, KIT: KIT, mat: mat, glassMat: glassMat, boxM: boxM, batch: batch, clumps: clumps, tufts: tufts, surfTex: surfTex, engine: engine, setup: setup, follow: follow, upgrade: upgrade, grainTex: grainTex, forest: forest, lowEnd: lowEnd };
 })();
 
 </script>
@@ -1224,7 +1284,7 @@ var sun = new THREE.DirectionalLight(0xfff2dc, 0.8); sun.position.set(120, 200, 
 GFX.setup(renderer, scene, sun, hemi);
 var sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
   vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: 'varying vec3 vP; void main(){ gl_FragColor = vec4(mix(vec3(.77,.87,.96), vec3(.2,.46,.86), smoothstep(0.0,.45,max(vP.y,0.0))),1.0); }' }));
+  fragmentShader: 'varying vec3 vP; ' + GFX.SKYGLSL + ' void main(){ gl_FragColor = vec4(skyCol(vP),1.0); }' }));
 scene.add(sky);
 function canvasTex(w, h, draw) { var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); var t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
 
@@ -1249,9 +1309,9 @@ function groundMat(g) { var uv = g.attributes.uv; for (var i = 0; i < uv.count; 
   var tm = new THREE.Mesh(g, groundMat(g)); tm.receiveShadow = true; scene.add(tm);
   TERRAIN = { mesh: tm, cols: cols.slice(0), h: (function () { var a = new Float32Array(pos.count); for (var i = 0; i < pos.count; i++) a[i] = pos.getY(i); return a; })() };
 })();
-var waterTex = canvasTex(256, 256, function (x, w, h) { x.fillStyle = '#2f7fae'; x.fillRect(0, 0, w, h); for (var i = 0; i < 120; i++) { x.strokeStyle = 'rgba(200,235,255,' + (0.05 + rnd() * 0.15) + ')'; x.lineWidth = 1 + rnd() * 2; var px = rnd() * w, py = rnd() * h, l = 10 + rnd() * 30; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + l / 2, py - 3, px + l, py); x.stroke(); } });
-waterTex.wrapS = waterTex.wrapT = THREE.RepeatWrapping; waterTex.repeat.set(40, 40);
-var water = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshPhongMaterial({ map: waterTex, transparent: true, opacity: 0.82, shininess: 110, specular: 0x8fb7d8 }));
+for (var wq = 0; wq < 600; wq++) rnd();                                                       // keeps every tree where it was
+var waterTex = GFX.rippleTex();
+var water = new THREE.Mesh(GFX.uvMeters(new THREE.PlaneGeometry(800, 800), 800, 800, 9), GFX.waterMat(waterTex));
 water.rotation.x = -Math.PI / 2; water.position.y = 0; scene.add(water);
 var poolWater = null;
 
@@ -1287,7 +1347,7 @@ CM.build(scene, { x: 0, z: 0 }, groundH, {
 (function ramp() {
   var rs = new THREE.Shape(); rs.moveTo(RAMP.x0, 0); rs.lineTo(RAMP.x1, 0); rs.lineTo(RAMP.x1, RAMP.h); rs.lineTo(RAMP.x0, 0);
   var rg = new THREE.ExtrudeGeometry(rs, { depth: RAMP.w * 2, bevelEnabled: false }); rg.translate(0, 0, -RAMP.w);
-  var ramp = new THREE.Mesh(rg, lam(0xb08a5a)); ramp.position.set(0, baseH(RAMP.x0, RAMP.z) + 0.03, RAMP.z); scene.add(ramp);
+  var ramp = new THREE.Mesh(rg, GFX.mat('wood', { color: 0xc79a66 })); ramp.position.set(0, baseH(RAMP.x0, RAMP.z) + 0.03, RAMP.z); scene.add(ramp);
   label('Jump!', (RAMP.x0 + RAMP.x1) / 2, 9, RAMP.z, '#ffcf3a');
 })();
 // trees
@@ -1311,6 +1371,7 @@ CM.build(scene, { x: 0, z: 0 }, groundH, {
 })();
 
 CM.LATE.forEach(function (b) { boxes.push(b); });
+GFX.clouds(scene, [[-260,190,-420,1],[120,230,-520,1.3],[420,200,-300,.9],[-520,240,-60,1.2],[540,250,120,1.3],[-380,210,330,1],[80,240,480,1.2],[380,220,420,1],[-120,300,-120,.9],[220,320,60,1]]);
 var TUFTS = GFX.tufts(scene, groundH, CM.grassOK);
 
 // ---------------- Stars to collect ----------------
