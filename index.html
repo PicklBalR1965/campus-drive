@@ -1023,7 +1023,7 @@ var CAMPUSMAP = (function () {
         var tx = 54 + c * 6.4 + (r % 2) * 1.5, tz = 76 + r * 7.5, gy = ground(tx, tz), s = 0.85 + ((r * 7 + c * 3) % 5) * 0.07;
         TM.compose(PV.set(o.x + tx, gy + 0.8 * s, o.z + tz), QI, SV.set(s, s, s)); trunks.setMatrixAt(ti++, TM);
         for (var a = 0; a < 3; a++) { var aa = a * 2.1 + r + c; TM.compose(PV.set(o.x + tx + Math.cos(aa) * 0.75 * s, gy + (2.5 + (a === 0 ? 0.5 : 0)) * s, o.z + tz + Math.sin(aa) * 0.75 * s), QI, SV.set(0.55 * s, 0.48 * s, 0.55 * s)); crowns.add(TM, CO.setHSL(0.26, 0.38, (r + c) % 2 ? 0.4 : 0.44)); }
-        for (a = 0; a < 8; a++) { var an = a * 0.79 + r; TM.compose(PV.set(o.x + tx + Math.cos(an) * 1.72 * s, gy + (1.9 + (a % 3) * 0.45) * s, o.z + tz + Math.sin(an) * 1.72 * s), QI, SV.set(1, 1, 1)); apples.setMatrixAt(ai++, TM); }
+        for (a = 0; a < 8; a++) { var an = a * 0.79 + r; TM.compose(PV.set(o.x + tx + Math.cos(an) * 1.5 * s, gy + (1.9 + (a % 3) * 0.45) * s, o.z + tz + Math.sin(an) * 1.5 * s), QI, SV.set(1, 1, 1)); apples.setMatrixAt(ai++, TM); }
         cb.solid(o.x + tx - 0.4, o.x + tx + 0.4, o.z + tz - 0.4, o.z + tz + 0.4, gy + 4 * s);
       } trunks.castShadow = true; scene.add(trunks, apples); crowns.finish(); })();
 
