@@ -1,0 +1,22 @@
+{
+ "name": "Curiosity Campus Drive",
+ "short_name": "Campus Drive",
+ "start_url": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f0592a",
+ "theme_color": "#f0592a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
