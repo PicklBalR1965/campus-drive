@@ -124,6 +124,7 @@
   #shifter .srow { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
   #shifter .srow b { font-size: 20px; color: #cf9f2b; width: 30px; text-align: center; }
   #shifter .srow button { border: none; border-radius: 10px; background: #cf9f2b; color: #111; font-weight: 800; padding: 6px 10px; font-size: 12px; }
+  #shifter.six { width: 176px; }
   #shifter.auto .gate { opacity: .3; pointer-events: none; }
   #bTop { position: fixed; z-index: 6; left: calc(env(safe-area-inset-left) + 18px); bottom: calc(env(safe-area-inset-bottom) + 148px); }
   #ztCtl { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; pointer-events: none; }
@@ -163,7 +164,7 @@
     #shifter { width: 104px; padding: 5px; border-radius: 12px; right: calc(env(safe-area-inset-right) + 150px); bottom: calc(env(safe-area-inset-bottom) + 10px); }
     #shifter .gate { height: 76px; margin: 5px 4px 6px; }
     #shifter .knob { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
-    #shifter .gl { font-size: 8px; }
+    #shifter .gl { font-size: 8px; } #shifter.six { width: 124px; }
     #shifter .srow { margin-top: 4px; } #shifter .srow b { font-size: 15px; } #shifter .srow button { padding: 4px 7px; font-size: 10px; }
   }
   /* very narrow portrait phones: put the shifter above the pedals */
@@ -213,7 +214,7 @@
     <div class="row" id="carRow"></div>
     <div class="toggles" style="margin-top:10px"><button class="tog" id="tSnow"><i></i><span>❄️ Snow day<small>Snow covers campus — clear the driveways and lots with the Kubota MX6000, the Bobcat Toolcat or the Can-Am plow</small></span></button></div>
     <h3>How to drive</h3>
-    <ul class="help"><li><b>Controller</b> (Xbox and most Bluetooth pads): stick or d-pad steers, <b>RT</b> or <b>A</b> gas, <b>LT</b> or <b>B</b> brake, <b>X</b> horn, <b>Y</b> camera, <b>RB</b> loader or shift up, <b>LB</b> challenges or shift down. Pair it in Bluetooth settings, then press any button.</li><li><b>Left pad</b> — slide left/right to steer</li><li><b>GAS</b> to go · <b>BRAKE</b> to stop (hold it to back up) · <b>Horn</b> for fun</li><li>Only the <b>Amphi Cruiser</b> can drive into the pond, the pool and the creek. Hit the jump ramp in the big field!</li><li>Keyboard: <b>arrow keys</b> — <b>← / →</b> steer · <b>↑</b> gas · <b>↓</b> brake · <b>H</b> or <b>Space</b> horn · <b>W / S</b> raise / lower the Kubota's loader, plow or the Bobcat's lift arm · <b>H</b> horn</li><li><b>Zero-turn:</b> push both lap bars forward to go, push one further to turn, pull them back to reverse, and push one forward with the other back to spin in place. The throttle toggles between 🐢 LOW and 🐇 HIGH (keys: <b>↑/↓</b> both bars, <b>←/→</b> turn or spin, <b>T</b> throttle).</li><li><b>MGB stick shift:</b> drag the knob through the H-pattern (or <b>Shift</b> to shift up, <b>Ctrl</b> to shift down, or keys <b>1–4</b>, <b>R</b>, <b>N</b>). Start in 1st and shift up as it revs. Tap <b>Manual</b> to switch to automatic. Tap <b>Top up</b> (or <b>T</b>) to raise or lower the convertible top.</li></ul>
+    <ul class="help"><li><b>Controller</b> (Xbox and most Bluetooth pads): stick or d-pad steers, <b>RT</b> or <b>A</b> gas, <b>LT</b> or <b>B</b> brake, <b>X</b> horn, <b>Y</b> camera, <b>RB</b> loader or shift up, <b>LB</b> challenges or shift down. <b>Stick-shift cars:</b> push the <b>right stick</b> toward the gear you want, just like the shifter on screen, or straight right for reverse. <b>RB / LB</b> shift up and down (LB past neutral is reverse). Click the left stick for challenges. Pair it in Bluetooth settings, then press any button.</li><li><b>Left pad</b> — slide left/right to steer</li><li><b>GAS</b> to go · <b>BRAKE</b> to stop (hold it to back up) · <b>Horn</b> for fun</li><li>Only the <b>Amphi Cruiser</b> can drive into the pond, the pool and the creek. Hit the jump ramp in the big field!</li><li>Keyboard: <b>arrow keys</b> — <b>← / →</b> steer · <b>↑</b> gas · <b>↓</b> brake · <b>H</b> or <b>Space</b> horn · <b>W / S</b> raise / lower the Kubota's loader, plow or the Bobcat's lift arm · <b>H</b> horn</li><li><b>Zero-turn:</b> push both lap bars forward to go, push one further to turn, pull them back to reverse, and push one forward with the other back to spin in place. The throttle toggles between 🐢 LOW and 🐇 HIGH (keys: <b>↑/↓</b> both bars, <b>←/→</b> turn or spin, <b>T</b> throttle).</li><li><b>MGB stick shift:</b> drag the knob through the H-pattern (or <b>Shift</b> to shift up, <b>Ctrl</b> to shift down, or keys <b>1–4</b>, <b>R</b>, <b>N</b>). Start in 1st and shift up as it revs. Tap <b>Manual</b> to switch to automatic. Tap <b>Top up</b> (or <b>T</b>) to raise or lower the convertible top.</li></ul>
     <button id="go">Drive! 🚗</button>
   </div>
 </div>
@@ -506,7 +507,7 @@ var GFX = (function () {
     for (var i = 0; i < N; i++) m.setColorAt(i, col.setHSL(0.24 + h2(i, 7, 99) * 0.05, 0.34 + h2(i, 8, 99) * 0.1, 0.36 + h2(i, 9, 99) * 0.08));
     var bx = new Float32Array(N), bz = new Float32Array(N), kx = new Int32Array(N).fill(1e8), kz = new Int32Array(N).fill(1e8);
     for (i = 0; i < N; i++) { bx[i] = h2(i, 1, 98) * A; bz[i] = h2(i, 2, 98) * A; }
-    return { show: function (on) { m.visible = on; }, update: function (cx, cz) {
+    return { cut: function (x, z, r) { var c = 0; for (var i = 0; i < N; i++) { var dx = bx[i] + kx[i] * A - x, dz = bz[i] + kz[i] * A - z; if (dx * dx + dz * dz < r * r) { m.getMatrixAt(i, m4); if (m4.elements[13] < -10) continue; m4.elements[13] = -50; m.setMatrixAt(i, m4); c++; } } if (c) m.instanceMatrix.needsUpdate = true; }, show: function (on) { m.visible = on; }, update: function (cx, cz) {
       if (!m.visible) return; var ch = false;
       for (var i = 0; i < N; i++) { var a = Math.round((cx - bx[i]) / A), b = Math.round((cz - bz[i]) / A); if (a === kx[i] && b === kz[i]) continue; kx[i] = a; kz[i] = b;
         var x = bx[i] + a * A, z = bz[i] + b * A, good = ok(x, z), s = good ? 0.65 + h2(i, 3, 98) * 0.75 : 0; m4.compose(pv.set(x, good ? height(x, z) : -50, z), q4.setFromAxisAngle(up, h2(i, 4, 98) * 6.28), sv.set(s, s * (0.7 + h2(i, 5, 98) * 0.6), s)); m.setMatrixAt(i, m4); ch = true; }
@@ -1531,7 +1532,30 @@ CM.build(scene, { x: 0, z: 0 }, groundH, {
 
 CM.LATE.forEach(function (b) { boxes.push(b); });
 GFX.clouds(scene, [[-260,190,-420,1],[120,230,-520,1.3],[420,200,-300,.9],[-520,240,-60,1.2],[540,250,120,1.3],[-380,210,330,1],[80,240,480,1.2],[380,220,420,1],[-120,300,-120,.9],[220,320,60,1]]);
-var TUFTS = GFX.tufts(scene, groundH, CM.grassOK);
+// ---------------- Mowing: the zero-turn leaves real striped, short grass behind it ----------------
+var MOW = (function () {
+  var T = {}, cells = {}, n = 0, last = null, M = { area: 0 }, TS = 40, PX = 256, K = PX / TS;
+  function key(x, z) { return Math.round(x * 2) + ',' + Math.round(z * 2); }
+  M.done = function (x, z) { return !!cells[key(x, z)]; }; M.grass = function (x, z) { return CM.grassOK(x, z) && !M.done(x, z); };
+  function grass(x, z) { return CM.roadAt(x, z) === null && !CM.inside(x, z, 0.2) && groundH(x, z) > 0.12 && !jumpAt(x, z); }
+  function tile(i, k) { var id = i + ',' + k; if (T[id]) return T[id]; var c = document.createElement('canvas'); c.width = c.height = PX; var t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+    var g = new THREE.PlaneGeometry(TS, TS, 16, 16), p, a; g.rotateX(-Math.PI / 2); p = g.attributes.position; NOJ = true; for (a = 0; a < p.count; a++) p.setY(a, groundH(p.getX(a) + (i + 0.5) * TS, p.getZ(a) + (k + 0.5) * TS) + 0.025); NOJ = false; g.computeVertexNormals();
+    var m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); m.position.set((i + 0.5) * TS, 0, (k + 0.5) * TS); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); return T[id] = { x: c.getContext('2d'), t: t, i: i, k: k }; }
+  function stroke(ax, az, bx, bz, col) { var i0 = Math.floor((Math.min(ax, bx) - 0.4) / TS), i1 = Math.floor((Math.max(ax, bx) + 0.4) / TS), k0 = Math.floor((Math.min(az, bz) - 0.4) / TS), k1 = Math.floor((Math.max(az, bz) + 0.4) / TS), dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1; dx *= 0.12 / L; dz *= 0.12 / L;
+    for (var i = i0; i <= i1; i++) for (var k = k0; k <= k1; k++) { var q = tile(i, k), x = q.x, ox = i * TS, oz = k * TS; x.lineWidth = 0.42 * K; ['destination-out', 'source-over'].forEach(function (op, w) { x.globalCompositeOperation = op; x.strokeStyle = w ? col : '#000'; x.beginPath(); x.moveTo((ax - dx - ox) * K, (az - dz - oz) * K); x.lineTo((bx + dx - ox) * K, (bz + dz - oz) * K); x.stroke(); }); q.t.needsUpdate = true; } }
+  M.cut = function (spd, dt) {
+    var fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), P = [], s; for (s = -2; s <= 2; s++) P.push([C.x + fx * 0.5 - fz * s * 0.4, C.z + fz * 0.5 + fx * s * 0.4]); var fresh = 0;
+    if (last && Math.hypot(P[2][0] - last[2][0], P[2][1] - last[2][1]) < 2.5) { var mv = Math.hypot(P[0][0] - last[0][0], P[0][1] - last[0][1]) + Math.hypot(P[4][0] - last[4][0], P[4][1] - last[4][1]); if (mv < 0.12) return; var lt = fx * 0.35 + fz > 0, col = lt ? 'rgba(150,196,84,.62)' : 'rgba(58,112,38,.62)';
+      for (s = 0; s < 5; s++) { if (!grass(P[s][0], P[s][1])) continue; stroke(last[s][0], last[s][1], P[s][0], P[s][1], col); for (var u = 0; u <= 1; u += 0.5) { var k = key(last[s][0] + (P[s][0] - last[s][0]) * u, last[s][1] + (P[s][1] - last[s][1]) * u); if (!cells[k]) { cells[k] = 1; n++; fresh++; } } } }
+    last = P; M.area = n * 0.25; if (TUFTS.cut) TUFTS.cut(P[2][0], P[2][1], 1.05);
+    // clippings fly out of the chute, on the mower's right side
+    if (fresh) for (s = 0; s < 3; s++) emit(C.x + fx * 0.5 - fz * 1.25, C.y + 0.34, C.z + fz * 0.5 + fx * 1.25, -fz * (3.5 + rnd() * 2) + (rnd() - 0.5), 0.6 + rnd(), fx * (3.5 + rnd() * 2) + (rnd() - 0.5), 0.7, 0.35, 0.62, 0.22);
+  };
+  M.part = function (R) { var a = 0, b = 0; for (var x = R[0] + 0.25; x < R[1]; x += 0.5) for (var z = R[2] + 0.25; z < R[3]; z += 0.5) { b++; if (cells[key(x, z)] || cells[key(x + 0.3, z)] || cells[key(x, z + 0.3)]) a++; } return a / b; };
+  M.clear = function (R) { Object.keys(cells).forEach(function (k) { var q = k.split(','); if (q[0] / 2 > R[0] - 1 && q[0] / 2 < R[1] + 1 && q[1] / 2 > R[2] - 1 && q[1] / 2 < R[3] + 1) { delete cells[k]; n--; } }); Object.keys(T).forEach(function (k) { var q = T[k]; q.x.clearRect((R[0] - 1 - q.i * TS) * K, (R[2] - 1 - q.k * TS) * K, (R[1] - R[0] + 2) * K, (R[3] - R[2] + 2) * K); q.t.needsUpdate = true; }); last = null; };
+  return M;
+})();
+var TUFTS = GFX.tufts(scene, groundH, MOW.grass);
 
 // ---------------- Stars to collect ----------------
 var SP = CM.SPOTS;
@@ -1549,13 +1573,15 @@ var stars = STAR_SPOTS.map(function (p) {
 
 // ---------------- Vehicles ----------------
 var VEH = {
-  mgb: { name: '1973 MGB', sub: 'Mustard-yellow convertible roadster · 4-speed stick', max: 28, acc: 6.5, steer: 0.55, wb: 2.3, grip: 0.92, swim: false, wade: 0.35, r: 1.7 },
+  mgb: { name: '1973 MGB', sub: 'Mustard-yellow convertible roadster · 4-speed stick', max: 28, acc: 6.5, steer: 0.55, wb: 2.3, grip: 0.92, swim: false, wade: 0.35, r: 1.7, stick: { '-1': 6, 1: 12, 2: 20, 3: 27, 4: 34 } },
+  muscle: { name: 'Supercharged V8', sub: 'Red muscle car with black stripes · 6-speed stick', max: 40, acc: 10, steer: 0.5, wb: 2.9, grip: 0.9, swim: false, wade: 0.35, r: 1.85, stick: { '-1': 7, 1: 13, 2: 21, 3: 29, 4: 36, 5: 43, 6: 50 } },
   amphi: { name: 'Amphi Cruiser', sub: 'Amphibious car — drives into the pond, pool & creek', max: 17, acc: 4.8, steer: 0.55, wb: 2.2, grip: 0.85, swim: true, wade: 9, r: 1.7, waterMax: 6.5 },
   bobcat: { name: 'Bobcat 5600 Toolcat', sub: 'Utility work machine · lift arm & bucket · dump box', max: 12, acc: 5, steer: 0.62, wb: 2.3, grip: 0.95, swim: false, wade: 0.7, r: 1.7 },
   kubota: { name: 'Kubota MX6000', sub: 'Orange tractor with a working front-end loader', max: 9, acc: 3.4, steer: 0.62, wb: 2.3, grip: 0.95, swim: false, wade: 0.6, r: 2.0 },
   jd: { name: '1973 John Deere 4230', sub: 'Tractor pulling the Camp Curiosity hay wagon', max: 8, acc: 3, steer: 0.6, wb: 2.6, grip: 0.95, swim: false, wade: 0.6, r: 1.9 },
-  zt: { name: 'John Deere 72" Zero-Turn', sub: 'Commercial mower — spins in place and leaves clippings', max: 6.5, acc: 4, steer: 0.6, wb: 1.6, grip: 0.95, swim: false, wade: 0.35, r: 1.6, zeroTurn: true },
-  canam: { name: 'Can-Am Outlander 650 XT', sub: 'Yellow 4x4 ATV — quick and great off-road', max: 20, acc: 7.5, steer: 0.62, wb: 1.3, grip: 0.92, swim: false, wade: 0.55, r: 1.2 }
+  zt: { name: 'John Deere 72" Zero-Turn', sub: 'Commercial mower — spins in place and really cuts the grass', max: 6.5, acc: 4, steer: 0.6, wb: 1.6, grip: 0.95, swim: false, wade: 0.35, r: 1.6, zeroTurn: true },
+  canam: { name: 'Can-Am Outlander 650 XT', sub: 'Yellow 4x4 ATV — quick and great off-road', max: 20, acc: 7.5, steer: 0.62, wb: 1.3, grip: 0.92, swim: false, wade: 0.55, r: 1.2 },
+  utv: { name: 'Trail Hauler 4x4', sub: 'Blue two-seat side-by-side · dump bed · goes anywhere', max: 17, acc: 6.5, steer: 0.6, wb: 1.9, grip: 0.94, swim: false, wade: 0.6, r: 1.5 }
 };
 function mesh(g, m, x, y, z) { var o = new THREE.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); return o; }
 function cbox(w, h, d, m, x, y, z) { return mesh(Math.min(w, h, d) >= 0.045 ? GFX.KIT.rbox(w, h, d, 0.035) : new THREE.BoxGeometry(w, h, d), m, x, y, z); }
@@ -1712,11 +1738,55 @@ function buildZT() {   // 72-inch commercial zero-turn
   [-1, 1].forEach(function (s) { root.add(pm(K3.pipe([[s * 0.42, 0.85, 0.2], [s * 0.4, 1.2, 0.34], [s * 0.3, 1.26, 0.42], [s * 0.05, 1.26, 0.44]], 0.022, 8), tube), pm(new THREE.CylinderGeometry(0.032, 0.032, 0.2, 10).rotateZ(Math.PI / 2), BLACK, s * 0.14, 1.26, 0.44)); });
   root.add(pm(K3.pipe([[-0.56, 0.7, -0.95], [-0.56, 1.95, -0.98], [-0.46, 2.08, -0.98], [0.46, 2.08, -0.98], [0.56, 1.95, -0.98], [0.56, 0.7, -0.95]], 0.04, 10), green)); [-1, 1].forEach(function (s) { root.add(cbox(0.1, 0.12, 0.08, dark, s * 0.56, 1.35, -0.96)); });
   // stamped steel deck, spindle covers, rubber chute, anti-scalp rollers
-  root.add(pm(K3.loft([[0.02, 0.33, 0.72, 0.1, 0.11, 6], [0.12, 0.33, 0.9, 0.12, 0.12, 7], [0.5, 0.33, 0.95, 0.13, 0.12, 8], [0.92, 0.33, 0.92, 0.12, 0.12, 7], [1.06, 0.33, 0.7, 0.09, 0.11, 6]], 32), green)); [-0.6, 0, 0.6].forEach(function (x, i) { root.add(pm(new THREE.CylinderGeometry(0.15, 0.2, 0.1, 20), i === 1 ? dark : yellow, x, 0.5, i === 1 ? 0.7 : 0.5)); }); var ch = cbox(0.36, 0.03, 0.55, BLACK, 1.08, 0.36, 0.55); ch.rotation.z = -0.35; root.add(ch); [-0.8, -0.3, 0.3, 0.8].forEach(function (x) { root.add(pm(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 12).rotateZ(Math.PI / 2), dark, x, 0.2, 1.1)); });
+  root.add(pm(K3.loft([[0.02, 0.33, 0.72, 0.1, 0.11, 6], [0.12, 0.33, 0.9, 0.12, 0.12, 7], [0.5, 0.33, 0.95, 0.13, 0.12, 8], [0.92, 0.33, 0.92, 0.12, 0.12, 7], [1.06, 0.33, 0.7, 0.09, 0.11, 6]], 32), green)); [-0.6, 0, 0.6].forEach(function (x, i) { root.add(pm(new THREE.CylinderGeometry(0.15, 0.2, 0.1, 20), i === 1 ? dark : yellow, x, 0.5, i === 1 ? 0.7 : 0.5)); }); var ch = cbox(0.36, 0.03, 0.55, BLACK, -1.08, 0.36, 0.55); ch.rotation.z = 0.35; root.add(ch); [-0.8, -0.3, 0.3, 0.8].forEach(function (x) { root.add(pm(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 12).rotateZ(Math.PI / 2), dark, x, 0.2, 1.1)); });
   var lb = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.12), decalMat('JOHN DEERE', '#2a7d35', '#f2c51f', 512, 72, 'bold 56px Arial')); lb.position.set(0, 0.36, 1.068); root.add(lb); side(root, decalMat('Z997R  72', '#2a7d35', '#f2c51f', 256, 64, 'bold 40px Arial'), 0.5, 0.12, 0.764, 0.94, -0.4);
   putTire(root, A, 0.4, 0.34, 'turf', -0.68, -0.55, yellow, { rim: 0.52 }); putTire(root, A, 0.4, 0.34, 'turf', 0.68, -0.55, yellow, { rim: 0.52 }); A.front = [putTire(root, A, 0.17, 0.12, 'road', -0.7, 1.15, yellow, { bolts: 0, rim: 0.5 }), putTire(root, A, 0.17, 0.12, 'road', 0.7, 1.15, yellow, { bolts: 0, rim: 0.5 })];
   A.casters = true; A.cam = new V3(0, 1.55, -0.1);
   return { root: root, A: A };
+}
+// 1970s-meets-today muscle coupe: our own design
+function buildMuscle() {
+  var root = new THREE.Group(), A = { wheels: [] }, red = PROUD(0xc4161c, 120), blk = lam(0x15161a), sat = PROUD(0x1b1c20, 60), dk = new THREE.MeshPhongMaterial({ color: 0x14202c, shininess: 130, specular: 0xaabbcc }), s, i;
+  root.add(pm(K3.loft([[-2.42, 0.72, 0.8, 0.2, 0.26, 5], [-2.3, 0.72, 0.9, 0.29, 0.36, 6], [-1.6, 0.7, 0.97, 0.33, 0.4, 6], [-0.7, 0.68, 0.945, 0.29, 0.4, 6], [0.5, 0.67, 0.94, 0.27, 0.4, 6], [1.3, 0.68, 0.965, 0.27, 0.4, 6], [2.0, 0.67, 0.93, 0.22, 0.38, 6], [2.36, 0.64, 0.86, 0.16, 0.32, 5], [2.46, 0.62, 0.74, 0.08, 0.24, 4.5]], 44), red));
+  root.add(pm(K3.loft([[-1.75, 0.98, 0.6, 0.04, 0.1, 4], [-1.15, 1.0, 0.7, 0.3, 0.1, 4.4], [-0.55, 1.0, 0.735, 0.43, 0.1, 4.6], [0.1, 0.98, 0.735, 0.41, 0.1, 4.6], [0.45, 0.96, 0.73, 0.26, 0.1, 4.4], [0.95, 0.94, 0.7, 0.03, 0.08, 4]], 36), dk));
+  root.add(pm(K3.loft([[-1.2, 1.29, 0.52, 0.05, 0.06, 4], [-0.6, 1.4, 0.6, 0.055, 0.05, 4], [0.05, 1.38, 0.6, 0.045, 0.05, 4], [0.22, 1.33, 0.58, 0.03, 0.05, 4]], 28), red));
+  [-1, 1].forEach(function (s) {
+    rod(root, red, [s * 0.6, 1.36, 0.16], [s * 0.72, 0.96, 0.9], 0.04); rod(root, red, [s * 0.57, 1.33, -1.05], [s * 0.68, 0.98, -1.66], 0.085); rod(root, blk, [s * 0.665, 1.34, -0.45], [s * 0.755, 0.98, -0.5], 0.035);
+    [1.42, -1.45].forEach(function (z) { var a = new THREE.TorusGeometry(0.45, 0.055, 8, 26, Math.PI); a.rotateY(Math.PI / 2); root.add(pm(a, red, s * 0.93, 0.38, z)); var w = new THREE.CircleGeometry(0.45, 26, 0, Math.PI); w.rotateY(s * Math.PI / 2); root.add(pm(w, BLACK, s * 0.955, 0.38, z)); });
+    root.add(cbox(0.16, 0.13, 0.1, red, s * 0.92, 1.02, 0.62), cbox(0.03, 0.09, 0.1, CHROME, s * 0.9, 1.02, 0.565), cbox(0.05, 0.1, 1.9, blk, s * 0.93, 0.31, -0.02), cbox(0.012, 0.4, 0.014, blk, s * 0.944, 0.72, 0.62), cbox(0.012, 0.4, 0.014, blk, s * 0.95, 0.74, -0.62), cbox(0.03, 0.035, 0.17, CHROME, s * 0.95, 0.84, -0.42));
+    // six-sided light bars, twin tailpipes
+    root.add(pm(K3.rbox(0.44, 0.13, 0.08, 0.035), blk, s * 0.56, 0.7, 2.38), cbox(0.36, 0.035, 0.05, LIGHT, s * 0.56, 0.73, 2.43), cbox(0.12, 0.05, 0.05, new THREE.MeshBasicMaterial({ color: 0xff9a1a }), s * 0.7, 0.66, 2.42));
+    [0.5, 0.64].forEach(function (x) { root.add(pm(new THREE.CylinderGeometry(0.055, 0.055, 0.2, 16, 1, true).rotateX(Math.PI / 2), CHROME, s * x, 0.36, -2.42)); });
+    // racing stripes, tight along the hood, roof and trunk
+    root.add(cbox(0.2, 0.012, 1.25, sat, s * 0.2, 0.954, 1.52), cbox(0.2, 0.012, 1.0, sat, s * 0.2, 1.457, -0.42), cbox(0.2, 0.012, 0.5, sat, s * 0.2, 1.034, -2.0));
+  });
+  root.add(pm(K3.loft([[0.98, 0.95, 0.3, 0.02, 0.05, 4], [1.15, 0.96, 0.34, 0.12, 0.05, 4], [1.72, 0.94, 0.32, 0.1, 0.05, 4], [1.8, 0.93, 0.3, 0.03, 0.05, 4]], 24), sat), cbox(0.5, 0.06, 0.03, BLACK, 0, 1.0, 1.77));   // hood scoop
+  root.add(pm(K3.rbox(1.0, 0.16, 0.06, 0.03), BLACK, 0, 0.7, 2.44), pm(K3.rbox(1.5, 0.15, 0.06, 0.03), BLACK, 0, 0.46, 2.38), cbox(1.76, 0.04, 0.34, blk, 0, 0.28, 2.34)); for (i = 0; i < 4; i++) root.add(cbox(0.94, 0.012, 0.02, CHROME, 0, 0.64 + i * 0.04, 2.475));
+  root.add(pm(K3.rbox(1.62, 0.14, 0.05, 0.03), blk, 0, 0.8, -2.4), cbox(1.5, 0.045, 0.04, TAIL, 0, 0.82, -2.43), cbox(1.5, 0.16, 0.1, blk, 0, 0.36, -2.36), pm(K3.rbox(1.7, 0.045, 0.3, 0.02), sat, 0, 1.17, -2.24)); [-0.6, 0.6].forEach(function (x) { root.add(cbox(0.05, 0.14, 0.14, sat, x, 1.09, -2.22)); });
+  var pl = pm(new THREE.PlaneGeometry(0.44, 0.19), new THREE.MeshLambertMaterial({ map: canvasTex(128, 56, function (c, w, h) { c.fillStyle = '#e9e6d8'; c.fillRect(0, 0, w, h); c.fillStyle = '#1f3f7a'; c.fillRect(0, 0, w, 11); c.font = 'bold 32px Arial'; c.textAlign = 'center'; c.fillText('CAMP V8', w / 2, 45); }) }), 0, 0.58, -2.46); pl.rotation.y = Math.PI; root.add(pl);
+  seat(root, blk, -0.36, 0.72, -0.35, 0.5); seat(root, blk, 0.36, 0.72, -0.35, 0.5);
+  var ro = { bolts: 5, spokes: 10, spokeMat: sat, sw: 0.09, rim: 0.7 }; putTire(root, A, 0.385, 0.3, 'road', -0.82, -1.45, sat, ro); putTire(root, A, 0.385, 0.3, 'road', 0.82, -1.45, sat, ro); A.front = [putTire(root, A, 0.375, 0.27, 'road', -0.83, 1.42, sat, ro), putTire(root, A, 0.375, 0.27, 'road', 0.83, 1.42, sat, ro)];
+  A.cam = new V3(0, 1.5, 0.35); return { root: root, A: A };
+}
+// two-seat side-by-side with a roll cage and a bed that tips: our own design
+function buildUTV() {
+  var root = new THREE.Group(), A = { wheels: [], loader: 0 }, blu = PROUD(0x1766c2, 100), blk = lam(0x1c1d20), gry = lam(0x565a60), alu = PROUD(0xb9bec4, 90);
+  root.add(pm(K3.rbox(1.0, 0.22, 2.6, 0.08), blk, 0, 0.56, 0), cbox(1.3, 0.06, 0.95, blk, 0, 0.62, 0.32));
+  root.add(pm(K3.loft([[0.62, 0.86, 0.58, 0.2, 0.22, 5], [0.95, 0.86, 0.6, 0.2, 0.22, 5], [1.35, 0.82, 0.52, 0.12, 0.2, 4.5], [1.6, 0.78, 0.4, 0.04, 0.14, 4]], 30), blu), pm(K3.rbox(0.7, 0.2, 0.08, 0.04), blk, 0, 0.76, 1.6), pm(K3.pipe([[-0.42, 0.45, 1.6], [-0.42, 0.72, 1.76], [0.42, 0.72, 1.76], [0.42, 0.45, 1.6]], 0.03, 8), blk), pm(new THREE.CylinderGeometry(0.06, 0.06, 0.22, 14).rotateZ(Math.PI / 2), alu, 0, 0.55, 1.7));
+  [-1, 1].forEach(function (s) {
+    root.add(pm(K3.fender(0.5, 0.34, 15, 165, 0.05), blu, s * 0.62, 0.42, 0.98), pm(K3.fender(0.5, 0.34, 15, 165, 0.05), blk, s * 0.62, 0.42, -0.98), pm(K3.rbox(0.26, 0.1, 0.07, 0.03), blk, s * 0.32, 0.9, 1.48), cbox(0.2, 0.05, 0.05, LIGHT, s * 0.32, 0.9, 1.52), cbox(0.05, 0.12, 0.05, TAIL, s * 0.56, 0.86, -1.62));
+    root.add(pm(K3.pipe([[s * 0.62, 0.62, 0.72], [s * 0.6, 1.2, 0.52], [s * 0.54, 1.86, 0.2], [s * 0.54, 1.9, -0.42], [s * 0.6, 1.2, -0.52], [s * 0.6, 0.62, -0.52]], 0.032, 10), blk), pm(K3.pipe([[s * 0.66, 0.74, 0.55], [s * 0.7, 0.96, 0.3], [s * 0.7, 0.96, -0.3], [s * 0.64, 0.8, -0.48]], 0.024, 8), gry));
+    seat(root, gry, s * 0.3, 0.8, -0.1, 0.48, 0.58); root.add(pm(K3.rbox(0.3, 0.18, 0.09, 0.04), gry, s * 0.3, 1.5, -0.4));
+    [[0.98, 1], [-0.98, -1]].forEach(function (q) { rod(root, blk, [s * 0.3, 0.52, q[0]], [s * 0.6, 0.42, q[0]], 0.026); rod(root, blu, [s * 0.52, 0.5, q[0] - 0.1 * q[1]], [s * 0.4, 0.86, q[0] - 0.16 * q[1]], 0.035); });
+  });
+  [0.2, -0.42].forEach(function (z) { rod(root, blk, [-0.54, 1.88, z], [0.54, 1.88, z], 0.03); }); rod(root, blk, [-0.6, 1.2, -0.52], [0.6, 1.2, -0.52], 0.025); root.add(pm(K3.rbox(1.22, 0.05, 0.86, 0.02), blu, 0, 1.93, -0.1));
+  var ws = cbox(1.06, 0.5, 0.02, GLASS, 0, 1.42, 0.45); ws.rotation.x = -0.42; root.add(ws, pm(K3.rbox(1.1, 0.16, 0.2, 0.05), blk, 0, 1.06, 0.6)); steering(root, 0.16, 0.3, 1.14, 0.44, -0.55);
+  // tipping cargo bed: hinged at the back
+  var bed = new THREE.Group(); bed.position.set(0, 0.8, -1.58); bed.add(cbox(1.24, 0.05, 1.02, blk, 0, 0, 0.51), cbox(0.05, 0.3, 1.02, blu, -0.62, 0.15, 0.51), cbox(0.05, 0.3, 1.02, blu, 0.62, 0.15, 0.51), cbox(1.24, 0.3, 0.05, blu, 0, 0.15, 1.02), cbox(1.24, 0.28, 0.05, blu, 0, 0.14, 0)); for (var i = 0; i < 6; i++) bed.add(cbox(0.03, 0.02, 0.96, gry, -0.5 + i * 0.2, 0.035, 0.51));
+  bed.add(pm(K3.rbox(0.44, 0.3, 0.4, 0.05), lam(0xc89058), -0.28, 0.18, 0.62), pm(new THREE.CylinderGeometry(0.16, 0.16, 0.3, 18), PROUD(0xff7a1a), 0.3, 0.18, 0.66), pm(new THREE.CylinderGeometry(0.165, 0.165, 0.05, 18), PROUD(0xf4f4f0), 0.3, 0.35, 0.66));
+  root.add(bed); A.arm = bed; A.bucket = new THREE.Group(); bed.add(A.bucket);
+  var ro = { bolts: 4, spokes: 7, spokeMat: alu, sw: 0.16, rim: 0.58 }; putTire(root, A, 0.385, 0.3, 'knob', -0.66, -0.98, blk, ro); putTire(root, A, 0.385, 0.3, 'knob', 0.66, -0.98, blk, ro); A.front = [putTire(root, A, 0.385, 0.28, 'knob', -0.66, 0.98, blk, ro), putTire(root, A, 0.385, 0.28, 'knob', 0.66, 0.98, blk, ro)];
+  A.cam = new V3(0, 1.62, 0.1); return { root: root, A: A };
 }
 function buildCanAm() {   // Outlander 650 XT
   var root = new THREE.Group(), A = { wheels: [] }, yel = PROUD(0xf2c000, 95), blk = lam(0x1c1d20), gray = lam(0x5a5d61), alu = PROUD(0xb9bec4, 90), red = PROUD(0xc22a1e);
@@ -1766,7 +1836,7 @@ function buildJD() {   // John Deere 4230 and the covered hay wagon
   A.trailer = wag; A.trailerLen = 5.8; A.hitch = 2.1;
   return { root: root, A: A };
 }
-var BUILD = { mgb: buildMGB, amphi: buildAmphi, jd: buildJD, kubota: buildKubota, zt: buildZT, canam: buildCanAm, bobcat: buildBobcat }, CARS = ['mgb', 'amphi', 'jd', 'kubota', 'zt', 'canam', 'bobcat'], models = {};
+var BUILD = { mgb: buildMGB, amphi: buildAmphi, jd: buildJD, kubota: buildKubota, zt: buildZT, canam: buildCanAm, bobcat: buildBobcat, muscle: buildMuscle, utv: buildUTV }, CARS = ['mgb', 'muscle', 'utv', 'amphi', 'jd', 'kubota', 'zt', 'canam', 'bobcat'], models = {};
 CARS.forEach(function (k) { models[k] = BUILD[k](); GFX.upgrade(models[k].root, { metal: 0.3, rough: 0.4 }); if (models[k].A.trailer) { GFX.upgrade(models[k].A.trailer, { metal: 0.05, rough: 0.7 }); models[k].A.trailer.visible = false; scene.add(models[k].A.trailer); } models[k].root.visible = false; GFX.KIT.compact(models[k].root, models[k].A); if (models[k].A.trailer) GFX.KIT.compact(models[k].A.trailer, { w: models[k].A.wagWheels }); scene.add(models[k].root); });
 
 // particles
@@ -1777,6 +1847,8 @@ var parts = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.25, vertex
 function emit(x, y, z, vx, vy, vz, life, r, g, b) { var i = pNext; pNext = (pNext + 1) % NP; pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z; pVel[i * 3] = vx; pVel[i * 3 + 1] = vy; pVel[i * 3 + 2] = vz; pLife[i] = life; pCol[i * 3] = r; pCol[i * 3 + 1] = g; pCol[i * 3 + 2] = b; }
 
 // ---------------- Car state & physics ----------------
+function STK() { return VEH[C.car].stick && C.manual ? VEH[C.car].stick : null; }
+function topGear() { return VEH[C.car].stick ? (VEH[C.car].stick[6] ? 6 : 4) : 4; }
 var MANUAL = { tops: { '-1': 5, 1: 9, 2: 15, 3: 22, 4: 30 }, red: 5800, idle: 850 };
 var C = { ztHigh: true, gear: 1, manual: true, car: 'mgb', x: 97, z: 108, y: 0.7, yaw: Math.PI, spd: 0, vy: 0, steer: 0, air: false, swim: false, pitch: 0, roll: 0, lastSafe: null, state: 'ok', resetT: 0 };
 var game = { playing: false, paused: true, cam: 0, sound: true, got: 0, time: 0 };
@@ -1788,7 +1860,7 @@ function spawnCar() {
   C.tx = null;
   $('carName').textContent = VEH[C.car].name.toUpperCase();
   C.gear = 1; if (typeof syncShifter === 'function') syncShifter(); if (typeof syncZT === 'function') syncZT();
-  $('bLoader').style.display = models[C.car].A.arm ? '' : 'none'; $('bTop').style.display = C.car === 'mgb' ? '' : 'none'; $('bTop').textContent = C.topUp ? '☀️ Top down' : '☔ Top up'; input.loaderUp = false; $('bLoader').textContent = '⬆ Loader';
+  $('bLoader').style.display = models[C.car].A.arm ? '' : 'none'; $('bTop').style.display = C.car === 'mgb' ? '' : 'none'; $('bTop').textContent = C.topUp ? '☀️ Top down' : '☔ Top up'; input.loaderUp = false; $('bLoader').textContent = (C.car === 'utv' ? '⬆ Dump' : '⬆ Loader');
   if (typeof camPos !== 'undefined') camPos.set(C.x - Math.sin(C.yaw) * 8, C.y + 3.2, C.z - Math.cos(C.yaw) * 8);
 }
 function surface(x, z) { var g = groundH(x, z); return { g: g, water: g < -0.05, depth: Math.max(0, -g) }; }
@@ -1813,13 +1885,13 @@ function stepCar(dt) {
     C.steer = clamp((lL - lR) / 2, -1, 1);
     gas = false; brake = false; C.ztDrive = true;
   } else C.ztDrive = false;
-  var stick = C.car === 'mgb' && C.manual;
+  var stick = STK();
   if (stick && !C.air) {
-    var g = C.gear, top = MANUAL.tops[g] || 0, frac = top ? Math.abs(C.spd) / top : 0;
+    var g = C.gear, top = stick[g] || 0, frac = top ? Math.abs(C.spd) / top : 0;
     if (gas && g !== 0 && C.state === 'ok') {
-      var dir = g < 0 ? -1 : 1, pull = frac < 0.12 && g >= 3 ? 0.18 : frac < 0.2 && g === 2 ? 0.6 : 1;   // lugging in tall gears
+      var dir = g < 0 ? -1 : 1, pull = frac < 0.12 && g >= 3 ? 0.3 : frac < 0.2 && g === 2 ? 0.7 : 1;   // lugging in tall gears
       if (Math.sign(C.spd) === -dir && Math.abs(C.spd) > 0.5) C.spd += dir * 9 * dt;                       // still rolling the other way
-      else if (Math.abs(C.spd) < top * (onRoad(C.x, C.z) ? 1 : 0.85)) C.spd += dir * acc * (1.25 - 0.45 * Math.min(1, g / 4)) * pull * dt;
+      else if (Math.abs(C.spd) < top * (onRoad(C.x, C.z) ? 1 : 0.85)) C.spd += dir * acc * (C.car === 'mgb' ? 0.55 : 0.46) * (1.15 - 0.6 * Math.min(1, g / topGear())) * (1 - 0.55 * frac * frac) * pull * dt;   // each gear pulls for a good few seconds
       else C.spd -= Math.sign(C.spd) * 2 * dt;                                                                  // rev limiter
       if (g >= 3 && Math.abs(C.spd) < 0.6 && !C.stallWarned) { C.stallWarned = true; toast('Too high a gear — start in 1st!', 1.6); }
     } else if (brake) C.spd -= Math.sign(C.spd) * Math.min(Math.abs(C.spd), 12 * dt);
@@ -1876,8 +1948,8 @@ function stepCar(dt) {
   // effects
   var spdA = Math.abs(C.spd);
   if (s.water && spdA > 1) for (var p = 0; p < 3; p++) { var side = p % 2 ? 1 : -1; emit(C.x - fw.z * side * 0.9, 0.05, C.z + fw.x * side * 0.9, -fw.z * side * 1.5 - fw.x * spdA * 0.2, 1 + rnd() * spdA * 0.25, fw.x * side * 1.5 - fw.z * spdA * 0.2, 0.6, 0.92, 0.96, 1); }
-  if (C.car === 'zt' && !onRoad(C.x, C.z) && !s.water && spdA > 0.8) for (var cq = 0; cq < 2; cq++) emit(C.x - fw.z * 1.0 + fw.x * 0.5, C.y + 0.35, C.z + fw.x * 1.0 + fw.z * 0.5, -fw.z * 4 + (rnd() - .5), 0.6 + rnd(), fw.x * 4 + (rnd() - .5), 0.8, 0.35, 0.62, 0.22);
-  else if (!onRoad(C.x, C.z) && spdA > 6 && !C.air && rnd() < 0.5) emit(C.x - fw.x * 2, C.y + 0.2, C.z - fw.z * 2, (rnd() - .5), 0.6, (rnd() - .5), 0.7, 0.62, 0.55, 0.42);
+  if (C.car === 'zt' && !C.air && !s.water) MOW.cut(spdA, dt);
+  if (C.car !== 'zt' && !onRoad(C.x, C.z) && spdA > 6 && !C.air && rnd() < 0.5) emit(C.x - fw.x * 2, C.y + 0.2, C.z - fw.z * 2, (rnd() - .5), 0.6, (rnd() - .5), 0.7, 0.62, 0.55, 0.42);
   if (!s.water && !C.air && s.g > 0.2 && Math.random() < dt) C.lastSafe = { x: C.x, z: C.z, yaw: C.yaw };
   // stars
   stars.forEach(function (st) {
@@ -1896,7 +1968,9 @@ function splash(x, z, n) { for (var i = 0; i < n; i++) emit(x + (rnd() - .5) * 2
 
 // ---------------- Vehicle audio: sampled-style engine (one firing cycle looped, pitch = rpm) + tire/surface noise ----------------
 var CAR_AUDIO = {
-  mgb:   { cyl: 4, idle: 850, red: 5800, gears: [0, 9, 15, 22, 30], thump: 85, bright: 1800, grit: 0.35, vol: 0.9 },
+  muscle: { cyl: 8, idle: 750, red: 6300, gears: [0, 13, 21, 29, 36, 43, 50], thump: 70, bright: 2100, grit: 0.55, vol: 1.1, uneven: true },
+  utv: { cyl: 2, idle: 1300, red: 7000, gears: [0, 8, 17], thump: 80, bright: 2100, grit: 0.4, vol: 0.85, uneven: true },
+  mgb:   { cyl: 4, idle: 850, red: 5800, gears: [0, 12, 20, 27, 34], thump: 85, bright: 1800, grit: 0.35, vol: 0.9 },
   amphi: { cyl: 4, idle: 800, red: 5200, gears: [0, 8, 13, 19], thump: 75, bright: 1300, grit: 0.3, vol: 0.85 },
   kubota: { cyl: 4, idle: 750, red: 2600, gears: [0, 10], thump: 55, bright: 2300, grit: 0.6, vol: 0.95, diesel: true },
   jd:    { cyl: 4, idle: 650, red: 2200, gears: [0, 9], thump: 48, bright: 2600, grit: 0.7, vol: 1.0, diesel: true },
@@ -1994,7 +2068,7 @@ function updateAudio() {
   var surf = C.swim || (CM.isWaterArea(C.x, C.z) && C.y < 0.2) ? 'water' : CM.roadAt(C.x, C.z) || 'grass';
   if (surf === 'dirt' || surf === 'sand' || surf === 'mulch') surf = 'gravel';
   var mrpm = C.car === 'zt' ? mrpmZ : null;
-  if (C.car === 'mgb' && C.manual) { var tp = MANUAL.tops[C.gear]; mrpm = tp ? MANUAL.idle + (MANUAL.red - MANUAL.idle) * Math.min(1.02, Math.abs(C.spd) / tp) : MANUAL.idle + thr * 3600; }
+  if (STK()) { var tp = STK()[C.gear]; mrpm = tp ? MANUAL.idle + (MANUAL.red - MANUAL.idle) * Math.min(1.02, Math.abs(C.spd) / tp) : MANUAL.idle + thr * 3600; }
   ENG.set(C.car, C.air ? 0 : C.spd, thr, C.air ? 'none' : surf, game.sound && game.playing && !game.paused, dt, mrpm);
 }
 
@@ -2064,6 +2138,8 @@ function snowFlakes(dt) {
 var msgT = 0;
 function toast(t, s) { var m = $('msg'); m.textContent = t; m.style.opacity = 1; msgT = s || 2; }
 var SIL = {
+  muscle: '<svg viewBox="0 0 120 50"><path d="M4 34v-9c1-4 4-5 9-5l22-1 14-8h22l14 8 24 2c5 1 7 4 7 8v5z" fill="#c4161c"/><path d="M39 19l11-6h9v6zM62 13h8l11 6H62z" fill="#14202c"/><rect x="4" y="26" width="5" height="4" fill="#ff5a4a"/><circle cx="26" cy="36" r="8" fill="#222"/><circle cx="26" cy="36" r="4" fill="#666"/><circle cx="94" cy="36" r="8" fill="#222"/><circle cx="94" cy="36" r="4" fill="#666"/></svg>',
+  utv: '<svg viewBox="0 0 120 50"><path d="M14 20h34v12H14z" fill="#1766c2"/><path d="M78 20l22 3 6 9H78z" fill="#1766c2"/><path d="M50 30V6h26l8 16" stroke="#1c1d20" stroke-width="3" fill="none"/><rect x="48" y="4" width="32" height="3" fill="#1766c2"/><rect x="48" y="28" width="32" height="5" fill="#1c1d20"/><circle cx="30" cy="36" r="10" fill="#222"/><circle cx="30" cy="36" r="5" fill="#aaa"/><circle cx="94" cy="36" r="10" fill="#222"/><circle cx="94" cy="36" r="5" fill="#aaa"/></svg>',
   mgb: '<svg viewBox="0 0 120 50"><path d="M8 34v-8c0-3 3-5 8-5l26-1 10-6h14l8 6 28 1c6 0 10 3 11 8v5z" fill="#cf9f2b"/><rect x="6" y="32" width="10" height="3" fill="#ddd"/><rect x="104" y="32" width="12" height="3" fill="#ddd"/><circle cx="28" cy="36" r="7" fill="#222"/><circle cx="28" cy="36" r="4" fill="#ccc"/><circle cx="92" cy="36" r="7" fill="#222"/><circle cx="92" cy="36" r="4" fill="#ccc"/><path d="M70 14l-4 6h6z" fill="#9fc3e0"/></svg>',
   amphi: '<svg viewBox="0 0 120 50"><path d="M8 20h84l18 6c-2 8-10 10-16 10H10z" fill="#2fb7b0"/><rect x="8" y="18" width="86" height="3" fill="#fff"/><path d="M68 18l-4-8h6z" fill="#9fc3e0"/><circle cx="30" cy="36" r="7" fill="#222"/><circle cx="30" cy="36" r="4" fill="#fff"/><circle cx="88" cy="36" r="7" fill="#222"/><circle cx="88" cy="36" r="4" fill="#fff"/><path d="M0 44c10-4 20 4 30 0s20 4 30 0 20 4 30 0 20 4 30 0" stroke="#41b8e8" stroke-width="3" fill="none"/></svg>',
   bobcat: '<svg viewBox="0 0 120 50"><rect x="44" y="6" width="30" height="26" rx="3" fill="#18191c"/><rect x="48" y="9" width="22" height="14" fill="#9fc3e0"/><rect x="74" y="18" width="34" height="12" fill="#f2f2ef"/><rect x="74" y="24" width="34" height="3" fill="#e8541a"/><rect x="28" y="22" width="18" height="10" fill="#f2f2ef"/><path d="M46 14L22 34" stroke="#f2f2ef" stroke-width="5"/><path d="M8 32h18l-4 8H10z" fill="#2a2b2e"/><circle cx="38" cy="38" r="8" fill="#141414"/><circle cx="38" cy="38" r="4" fill="#e8541a"/><circle cx="92" cy="38" r="8" fill="#141414"/><circle cx="92" cy="38" r="4" fill="#e8541a"/></svg>',
@@ -2093,27 +2169,33 @@ $('bHorn').addEventListener('pointerdown', function (e) { e.preventDefault(); in
 var GATE = { cols: [0.15, 0.5, 0.85], top: 0.12, mid: 0.5, bot: 0.88 };
 var KN = { x: 0.15, y: 0.12 };
 var GEAR_AT = { '0,-1': 1, '0,1': 2, '1,-1': 3, '1,1': 4, '2,-1': -1 };
+function gateDraw() { // the H pattern for this car's gearbox: reverse is always the last slot on the right
+  var six = topGear() === 6; if (GATE.six === six) return; GATE.six = six; GATE.cols = six ? [0.1, 0.367, 0.633, 0.9] : [0.15, 0.5, 0.85]; GEAR_AT = six ? { '0,-1': 1, '0,1': 2, '1,-1': 3, '1,1': 4, '2,-1': 5, '2,1': 6, '3,-1': -1 } : { '0,-1': 1, '0,1': 2, '1,-1': 3, '1,1': 4, '2,-1': -1 };
+  var c = GATE.cols.map(function (x) { return x * 100; }), n = c.length, d = c.map(function (x, i) { return 'M' + x + ' 12V' + (i === n - 1 ? 50 : 88); }).join('') + 'M' + c[0] + ' 50H' + c[n - 1]; Array.prototype.forEach.call(document.querySelectorAll('#gate path'), function (p) { p.setAttribute('d', d); });
+  Array.prototype.forEach.call(document.querySelectorAll('#gate .gl'), function (e) { e.remove(); }); Object.keys(GEAR_AT).forEach(function (k) { var q = k.split(','), e = document.createElement('span'); e.className = 'gl'; e.style.left = c[+q[0]] + '%'; e.style.top = q[1] === '1' ? '100%' : '0'; e.textContent = GEAR_AT[k] === -1 ? 'R' : GEAR_AT[k]; $('gate').insertBefore(e, $('gknob')); });
+  $('shifter').classList.toggle('six', six);
+}
 function gearPos(g) { for (var k in GEAR_AT) if (GEAR_AT[k] === g) { var p = k.split(','); return { x: GATE.cols[+p[0]], y: +p[1] < 0 ? GATE.top : GATE.bot }; } return { x: GATE.cols[1], y: GATE.mid }; }
 function drawKnob(snap) { var k = $('gknob'); k.classList.toggle('snap', !!snap); k.style.left = (KN.x * 100) + '%'; k.style.top = (KN.y * 100) + '%'; }
 function setGear(g, fromLever) {
-  if (C.car !== 'mgb') return;
+  if (!VEH[C.car].stick) return;
   if (g !== C.gear) tone(g === 0 ? 300 : 160, 0.06, 0, 'square', 0.05);
   C.gear = g; $('gearBadge').textContent = g === -1 ? 'R' : g === 0 ? 'N' : g;
   if (!fromLever) { var p = gearPos(g); KN.x = p.x; KN.y = p.y; drawKnob(true); }
 }
 (function lever() {
   var gate = $('gate'), id = null, ox = 0, oy = 0;
-  function nearestCol(x) { var b = 0; for (var i = 1; i < 3; i++) if (Math.abs(x - GATE.cols[i]) < Math.abs(x - GATE.cols[b])) b = i; return b; }
+  function nearestCol(x) { var b = 0; for (var i = 1; i < GATE.cols.length; i++) if (Math.abs(x - GATE.cols[i]) < Math.abs(x - GATE.cols[b])) b = i; return b; }
   function apply(px, py) {
     var inNeutral = Math.abs(KN.y - GATE.mid) < 0.06;
     if (inNeutral) {                                        // sideways only along the neutral rail
-      KN.x = clamp(px, GATE.cols[0], GATE.cols[2]);
+      KN.x = clamp(px, GATE.cols[0], GATE.cols[GATE.cols.length - 1]);
       var c = nearestCol(KN.x);
-      if (Math.abs(KN.x - GATE.cols[c]) < 0.07) { KN.x = GATE.cols[c]; KN.y = clamp(py, GATE.top, c === 2 ? GATE.mid : GATE.bot); }
+      if (Math.abs(KN.x - GATE.cols[c]) < 0.07) { KN.x = GATE.cols[c]; KN.y = clamp(py, GATE.top, c === GATE.cols.length - 1 ? GATE.mid : GATE.bot); }
       else KN.y = GATE.mid;
     } else {                                                // up/down only inside a slot
       var col = nearestCol(KN.x); KN.x = GATE.cols[col];
-      KN.y = clamp(py, GATE.top, col === 2 ? GATE.mid : GATE.bot);
+      KN.y = clamp(py, GATE.top, col === GATE.cols.length - 1 ? GATE.mid : GATE.bot);
     }
     var cc = nearestCol(KN.x), row = KN.y < GATE.mid - 0.25 ? -1 : KN.y > GATE.mid + 0.25 ? 1 : 0;
     setGear(row === 0 || KN.x !== GATE.cols[cc] ? 0 : (GEAR_AT[cc + ',' + row] || 0), true);
@@ -2138,7 +2220,7 @@ function setGear(g, fromLever) {
 })();
 $('bTrans').addEventListener('pointerdown', function (e) { e.preventDefault(); C.manual = !C.manual; syncShifter(); toast(C.manual ? 'Stick shift — pick a gear' : 'Automatic', 1.3); });
 function syncShifter() {
-  var on = C.car === 'mgb';
+  var on = !!VEH[C.car].stick; if (on) gateDraw();
   $('shifter').style.display = on ? '' : 'none';
   $('shifter').classList.toggle('auto', !C.manual);
   $('bTrans').textContent = C.manual ? 'Manual' : 'Auto';
@@ -2163,7 +2245,7 @@ function syncZT() {
   $('bZThr').textContent = C.ztHigh ? '🐇 Throttle HIGH' : '🐢 Throttle LOW';
   $('bZThr').classList.toggle('hi', !!C.ztHigh);
 }
-$('bLoader').addEventListener('pointerdown', function (e) { e.preventDefault(); input.loaderUp = !input.loaderUp; $('bLoader').textContent = input.loaderUp ? '⬇ Loader' : '⬆ Loader'; });
+$('bLoader').addEventListener('pointerdown', function (e) { e.preventDefault(); input.loaderUp = !input.loaderUp; $('bLoader').textContent = input.loaderUp ? (C.car === 'utv' ? '⬇ Dump' : '⬇ Loader') : (C.car === 'utv' ? '⬆ Dump' : '⬆ Loader'); });
 function hold(el, key) { el.addEventListener('pointerdown', function (e) { e.preventDefault(); initAudio(); input[key] = true; el.classList.add('down'); try { el.setPointerCapture(e.pointerId); } catch (er) {} }); var up = function () { input[key] = false; el.classList.remove('down'); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); }
 hold($('bGas'), 'gas'); hold($('bBrake'), 'brake');
 (function wheelCtl() {
@@ -2173,7 +2255,7 @@ hold($('bGas'), 'gas'); hold($('bBrake'), 'brake');
   var end = function (e) { if (e.pointerId !== id) return; id = null; input.steer = 0; }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 })();
 addEventListener('keydown', function (e) { var k = e.key.toLowerCase(); input.keys[k] = true; if (ACT.action && (k === ' ' || k === 'enter') && !e.repeat) { e.preventDefault(); ACT.action(); return; } if (k === 'h' || k === ' ') horn(); if (k === 't' && C.car === 'zt') $('bZThr').dispatchEvent(new PointerEvent('pointerdown'));
-  if (k === 't' && C.car === 'mgb') $('bTop').dispatchEvent(new PointerEvent('pointerdown')); if (C.car === 'mgb' && C.manual) { if (k >= '1' && k <= '4') setGear(+k); if (k === 'r') setGear(-1); if (k === 'n' || k === '0') setGear(0); if (k === 'shift' && !e.repeat) setGear(C.gear <= 0 ? 1 : Math.min(4, C.gear + 1)); if (k === 'control' && !e.repeat) setGear(C.gear > 1 ? C.gear - 1 : 0); } if (e.key.indexOf('Arrow') === 0 || k === ' ') e.preventDefault(); });
+  if (k === 't' && C.car === 'mgb') $('bTop').dispatchEvent(new PointerEvent('pointerdown')); if (STK()) { if (k >= '1' && k <= String(topGear())) setGear(+k); if (k === 'r') setGear(-1); if (k === 'n' || k === '0') setGear(0); if (k === 'shift' && !e.repeat) setGear(Math.min(topGear(), C.gear + 1)); if (k === 'control' && !e.repeat) setGear(Math.max(-1, C.gear - 1)); } if (e.key.indexOf('Arrow') === 0 || k === ' ') e.preventDefault(); });
 addEventListener('keyup', function (e) { input.keys[e.key.toLowerCase()] = false; });
 document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 
@@ -2428,6 +2510,7 @@ var camPos = new V3(97, 6, 118), lookAt = new V3(), spin = 0;
 // ---------------- Game controller ----------------
 // ---------------- Challenges ----------------
 function gooseMesh(duck) { var g = new THREE.Group(), br = lam(duck ? 0xffd21f : 0x7a6a55), bk = lam(duck ? 0xffd21f : 0x1a1a1a), wh = lam(duck ? 0xffd21f : 0xe8e2d4), k = duck ? 0.32 : 0.75; g.add(pm(K3.loft([[-0.52, 0.2, 0.03, 0.03, 0.03], [-0.35, 0.12, 0.15, 0.13, 0.13], [0, 0.06, 0.23, 0.18, 0.16], [0.3, 0.08, 0.17, 0.15, 0.13], [0.46, 0.12, 0.04, 0.04, 0.04]], 16), br), pm(K3.pipe([[0, 0.12, 0.34], [0, 0.32, 0.47], [0, 0.56, 0.45], [0, 0.66, 0.5]], 0.05, 8), bk), pm(new THREE.SphereGeometry(duck ? 0.15 : 0.085, 14, 10), bk, 0, duck ? 0.6 : 0.68, 0.52), pm(new THREE.ConeGeometry(0.035, 0.13, 8).rotateX(1.571), lam(duck ? 0xff7a14 : 0x111111), 0, duck ? 0.58 : 0.67, duck ? 0.7 : 0.64), pm(new THREE.SphereGeometry(0.07, 10, 8), wh, 0, 0.62, 0.49)); if (!duck) g.add(pm(new THREE.SphereGeometry(0.1, 12, 8), wh, 0, 0.14, -0.4)); K3.compact(g, {}); g.scale.set(k, k, k); g.traverse(function (o) { o.castShadow = true; }); return g; }
+var MF = [-20, 4, -60, -40];
 function setCar(k) { if (C.car !== k) { C.car = k; spawnCar(); } }
 function PTS(L) { return L.map(function (p) { return { x: p[0], z: p[1] }; }); }
 var CREEK = { step: function () { var l = C.land; if (!l) return; C.land = null; var a = l.z0 - CM.creekZ(l.x0), b = l.z - CM.creekZ(l.x), ok = a * b < 0 && surface(l.x, l.z).depth < 0.2; if (ok) { CREEK.n = (CREEK.n || 0) + 1; toast('🎉 You cleared the creek!', 1.8); chime(); confetti(C.x, C.y + 1, C.z, 50); } } };
@@ -2439,6 +2522,7 @@ var QU = QUESTS({ key: 'campDriveQ', camera: camera, add: function (m) { scene.a
   list: function () { var v = Math.max(4, VEH[C.car].max * 0.3), A = [-215, 215, -140, 135], len = function (L) { var p = { x: 97, z: 108 }, M = L.slice(), t = 0; while (M.length) { var b = 0; M.forEach(function (q, i) { if (Math.hypot(q.x - p.x, q.z - p.z) < Math.hypot(M[b].x - p.x, M[b].z - p.z)) b = i; }); t += Math.hypot(M[b].x - p.x, M[b].z - p.z); p = M.splice(b, 1)[0]; } return t; }, go = function () { ACT.on && actEnd(false); spawnCar(); };
     return [
       { id: 'geese', icon: '🪿', name: 'Goose Chase', d: 'Take the Amphi Cruiser into the camp pond and chase the geese and ducks out of the water.', type: 'herd', unit: 'birds', n: 9, scare: 9, flee: 4.2, goals: [3, 6, 9], tire: 4, time: 150, before: function () { ACT.on && actEnd(false); setCar('amphi'); spawnCar(); parkCar(-62, -90, Math.PI); }, items: function () { var L = []; for (var i = 0; i < 9; i++) L.push({ x: -62 + (i % 3) * 22 + (i * 7 % 5), z: -132 + Math.floor(i / 3) * 9 + (i * 3 % 4) }); return L; } },
+      { id: 'mow', icon: '🚜', name: 'Mow the Field', d: 'Take the zero-turn and cut the grass between the orange posts. Neat stripes cover the most ground!', type: 'custom', unit: '%', goals: [40, 65, 85], before: function () { ACT.on && actEnd(false); setCar('zt'); spawnCar(); C.ztHigh = true; MOW.clear(MF); parkCar(MF[0] + 1.2, MF[2] - 3, 0); }, tick: function (Z, dt, end, hud) { if (!Z.posts) { Z.posts = 1; [[0, 2], [1, 2], [0, 3], [1, 3]].forEach(function (q) { var p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6, 12), lam(0xff7a1a)); p.position.set(MF[q[0]], groundH(MF[q[0]], MF[q[1]]) + 0.8, MF[q[1]]); p.castShadow = true; p.userData.fix = 1; scene.add(p); Z.ms.push(p); }); } Z.q = (Z.q || 0) - dt; if (Z.q <= 0) { Z.q = 0.4; Z.score = Math.round(MOW.part(MF) * 100); } var l = 120 - Z.t; hud(Z.score + '% cut  ⏱ ' + Math.max(0, Math.ceil(l)) + 's'); if (l <= 0 || Z.score >= 97) end(Z.score); return null; } },
       { id: 'jump', icon: '🚀', name: 'Big Air', d: 'Hit the ramps around campus. More time in the air means more points. The Mega Jump is beside Landisville Rd.', type: 'jump', unit: 'pts', goals: [200, 450, 750], time: 90, before: go },
       { id: 'creek', icon: '🌊', name: 'Creek Jump', d: 'Hit the ramps by Pine Run at full speed and land on the far side. How many times can you clear it?', type: 'custom', unit: 'jumps', goals: [1, 2, 4], time: 90, before: function () { go(); if (VEH[C.car].max < 17) setCar('mgb'); C.manual = false; parkCar(66, -106, Math.PI); CREEK.n = 0; }, tick: function (S, dt, end, hud) { S.score = CREEK.n || 0; var l = 90 - S.t; hud(S.score + ' cleared  ⏱ ' + Math.max(0, Math.ceil(l)) + 's'); if (l <= 0 && !C.air) return end(S.score); if (C.air) return null; var south = C.z > CM.creekZ(C.x), b = null, q = 1e9; JUMPS.forEach(function (r) { if (r[1] > -150 || (r.fz < 0) !== south) return; var x = r[0] - r.fx * 7, z = r[1] - r.fz * 7, D = Math.hypot(x - C.x, z - C.z); if (D < q) { q = D; b = { x: x, y: 1, z: z }; } }); return b; } },
       { id: 'rally', icon: '🏁', name: 'Campus Rally', d: 'Drive through every light, all the way around campus. Beat the clock.', type: 'route', unit: 'time', r: 7, get goals() { var L = len(this.items()); return [L / v * 1.35, L / v * 0.95, L / v * 0.7]; }, before: go, items: function () { return [[96, 62], [96, 2], [66, -24], [19, -21], [-25, -18], [-73, -13], [-149, -15], [-198, -13], [-211, 17], [-218, 66], [-222, 112], [-150, 120.5], [-60, 120], [43, 120], [97, 112]].map(function (p) { return { x: p[0], z: p[1] }; }); } },
@@ -2447,6 +2531,7 @@ var QU = QUESTS({ key: 'campDriveQ', camera: camera, add: function (m) { scene.a
     ]; } });
 window.__QU = QU;
 
+function shiftTo(g) { setGear(g); toast(g === -1 ? 'Reverse: hold the gas to back up' : g === 0 ? 'Neutral' : ['', '1st', '2nd', '3rd', '4th', '5th', '6th'][g] + ' gear', g === -1 ? 1.4 : 0.7); }
 function padStep(dt) {
   if (!PAD.poll(toast)) return; var h = PAD.hit, on = game.playing && !game.paused, am = $('actMenu'), amOn = QU.isOpen();
   if (!on || amOn) { ['steer', 'padY', 'lvL', 'lvR'].forEach(function (k) { PAD.set(input, k, 0); }); PAD.set(input, 'gas', false); PAD.set(input, 'brake', false);
@@ -2457,9 +2542,12 @@ function padStep(dt) {
   else PAD.set(input, 'steer', PAD.x);
   PAD.set(input, 'padY', PAD.y); PAD.set(input, 'gas', !zt && (PAD.rt > 0.15 || PAD.h.a)); PAD.set(input, 'brake', !zt && (PAD.lt > 0.15 || PAD.h.b));
   if (QU.action && h.x) QU.action(); else if (ACT.action && (h.a || h.x)) ACT.action(); else if (h.x) horn();
-  if (C.car === 'mgb' && C.manual) { if (h.rb) setGear(C.gear <= 0 ? 1 : Math.min(4, C.gear + 1)); if (h.lb) setGear(C.gear > 1 ? C.gear - 1 : 0); }
+  if (STK()) {   // right stick is the gear stick: push toward the gear, same layout as the shifter on screen. Straight right is reverse.
+    var six = topGear() === 6, gx = PAD.rx, gy = PAD.ry, gm = Math.hypot(gx, gy), gs = gm < 0.55 ? null : gx > 0.6 && Math.abs(gy) < 0.45 ? -1 : Math.abs(gy) < 0.35 ? null : gx < -0.38 ? (gy < 0 ? 1 : 2) : gx > 0.38 ? (six ? (gy < 0 ? 5 : 6) : -1) : gy < 0 ? 3 : 4;
+    if (gs === null) { if (gm < 0.3) C.gs = null; C.gsT = 0; } else if (gs !== C.gs) { C.gsT = (C.gsT || 0) + dt; if (C.gsT > 0.07) { C.gs = gs; C.gsT = 0; if (gs !== C.gear) shiftTo(gs); } }
+    if (h.r3) shiftTo(0); if (h.rb) shiftTo(Math.min(topGear(), C.gear + 1)); if (h.lb) shiftTo(Math.max(-1, C.gear - 1)); }
   else if (h.rb) { if (zt) $('bZThr').dispatchEvent(new PointerEvent('pointerdown', { cancelable: true })); else if (models[C.car].A.arm) $('bLoader').dispatchEvent(new PointerEvent('pointerdown', { cancelable: true })); }
-  if (h.lb && !(C.car === 'mgb' && C.manual)) QU.open();
+  if (h.l3 || h.lb && !STK()) QU.open();
   if (h.y) $('bCam').click(); if (h.view) $('bReset').click(); if (h.menu) $('bMenu').click();
 }
 function update(dt) {
@@ -2469,7 +2557,7 @@ function update(dt) {
     plowStep(dt);
     if (C.state === 'stall') { C.resetT -= dt; if (C.resetT <= 0) { var ls = C.lastSafe; C.x = ls.x; C.z = ls.z; C.yaw = ls.yaw; C.spd = 0; C.y = groundH(C.x, C.z); C.state = 'ok'; } }
     $('sSpd').textContent = Math.round(Math.abs(C.spd) * 2.237) + ' mph';
-    $('sMode').textContent = C.swim ? '🌊 Boat mode' : C.air ? '🚀 Airborne' : onRoad(C.x, C.z) ? 'Road' : 'Grass';
+    $('sMode').textContent = C.car === 'zt' && MOW.area > 1 ? '🌱 Mowed ' + Math.round(MOW.area * 10.76).toLocaleString() + ' sq ft' : C.swim ? '🌊 Boat mode' : C.air ? '🚀 Airborne' : onRoad(C.x, C.z) ? 'Road' : 'Grass';
   }
   for (var p = 0; p < NP; p++) { if (pLife[p] <= 0) continue; pLife[p] -= dt; if (pLife[p] <= 0) { pPos[p * 3 + 1] = -999; continue; } pVel[p * 3 + 1] -= 9.8 * dt; pPos[p * 3] += pVel[p * 3] * dt; pPos[p * 3 + 1] += pVel[p * 3 + 1] * dt; pPos[p * 3 + 2] += pVel[p * 3 + 2] * dt; }
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').style.opacity = 0; }
@@ -2493,7 +2581,7 @@ function render(dt) {
   if (A.arm) {
     var tgt = input.loaderUp ? 1 : 0;
     if (input.keys.q) tgt = 1; if (input.keys.e) tgt = 0;
-    if (C.car !== 'zt' && (input.keys.q || input.keys.e || input.keys.w || input.keys.s)) { input.loaderUp = !!(input.keys.q || input.keys.w); $('bLoader').textContent = input.loaderUp ? '⬇ Loader' : '⬆ Loader'; }
+    if (C.car !== 'zt' && (input.keys.q || input.keys.e || input.keys.w || input.keys.s)) { input.loaderUp = !!(input.keys.q || input.keys.w); $('bLoader').textContent = input.loaderUp ? (C.car === 'utv' ? '⬇ Dump' : '⬇ Loader') : (C.car === 'utv' ? '⬆ Dump' : '⬆ Loader'); }
     A.loader += (tgt - A.loader) * Math.min(1, dt * 1.5);
     A.arm.rotation.x = -A.loader * 0.75;                   // raise arms
     A.bucket.rotation.x = A.loader * 0.55 - 0.05;          // keep bucket roughly level / curled
@@ -2510,7 +2598,7 @@ function render(dt) {
   if (A.props) A.props.forEach(function (p, i) { p.rotation.z += (C.swim ? C.spd * 4 : 0) * dt * (i ? -1 : 1); });
   var fwx = Math.sin(C.yaw), fwz = Math.cos(C.yaw);
   if (game.cam === 0) {
-    var cd = C.car === 'jd' ? 17 : C.car === 'kubota' ? 10 : C.car === 'zt' || C.car === 'canam' ? 6.5 : 8, ch = C.car === 'jd' ? 7 : C.car === 'kubota' ? 4.5 : 3.2;
+    var cd = C.car === 'jd' ? 17 : C.car === 'kubota' ? 10 : C.car === 'zt' || C.car === 'canam' || C.car === 'utv' ? 6.5 : 8, ch = C.car === 'jd' ? 7 : C.car === 'kubota' ? 4.5 : 3.2;
     var want = _v.set(C.x - fwx * cd, C.y + ch, C.z - fwz * cd);
     var g = Math.max(groundH(want.x, want.z), 0) + 1; if (want.y < g) want.y = g;
     var BN = CM.BARN; if (BN.fy !== undefined && C.x > BN.x0 && C.x < BN.x1 && C.z > BN.z0 && C.z < BN.z1) {   // inside the PickleBarn: keep the camera under the ceiling and inside the walls
